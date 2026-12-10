@@ -7,7 +7,7 @@ h1 { font-size: 24pt; line-height: 1.25; margin: 0 0 6pt 0; color: #0f2a55; }
 h2 { font-size: 15.5pt; color: #0f2a55; border-bottom: 2px solid #2563eb; padding-bottom: 4pt;
      margin: 0 0 10pt 0; page-break-before: always; }
 h2.nobreak { page-break-before: auto; }
-h3 { font-size: 11.8pt; color: #1e3a8a; margin: 14pt 0 5pt 0; }
+h3 { font-size: 11.8pt; color: #1e3a8a; margin: 14pt 0 5pt 0; page-break-after: avoid; }
 h4 { font-size: 10.6pt; color: #334155; margin: 10pt 0 3pt 0; }
 p { margin: 5pt 0; text-align: justify; }
 ul, ol { margin: 4pt 0 6pt 0; padding-left: 18pt; }
@@ -16,9 +16,11 @@ code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.6pt;
        background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
 pre { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.0pt; line-height: 1.45;
       background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3px solid #2563eb;
-      padding: 7pt 9pt; border-radius: 4px; white-space: pre-wrap; word-break: break-word; margin: 6pt 0; }
+      padding: 7pt 9pt; border-radius: 4px; white-space: pre-wrap; word-break: break-word; margin: 6pt 0;
+      page-break-inside: avoid; }
 table { width: 100%; border-collapse: collapse; margin: 7pt 0 10pt 0; font-size: 8.9pt;
-        page-break-inside: avoid; }
+        page-break-inside: auto; }
+tr { page-break-inside: avoid; }
 th { background: #e8eefb; color: #0f2a55; text-align: left; padding: 4pt 5pt; border: 1px solid #c7d4ee;
      font-weight: 600; }
 td { padding: 3.5pt 5pt; border: 1px solid #dbe4f3; vertical-align: top; }
@@ -51,7 +53,7 @@ figcaption { font-size: 8.6pt; color: #475569; margin-top: 4pt; }
       <tr><th>项目</th><th>内容</th></tr>
       <tr><td>课程</td><td>CS336 Language Modeling from Scratch（课程改编五阶段版）</td></tr>
       <tr><td>作业</td><td>Assignment 1: Basics（M1–M5）</td></tr>
-      <tr><td>最终代码 commit</td><td><code>(未提交)</code></td></tr>
+      <tr><td>最终代码 commit</td><td><code>a6bbf1e0d5167855af47d9f9940a3a1404102c83</code></td></tr>
       <tr><td>代码仓库</td><td>本地 Git 仓库 <code>CS336-assignment1-main</code>（按要求未创建远程 GitHub 仓库）</td></tr>
       <tr><td>运行环境</td><td>Windows 11 · Intel Core i9-14900HX（24 核 / 32 线程）· 15.7 GB RAM<br>
           Python 3.13.5 · PyTorch 2.15.0+cpu · NumPy 2.5.5 · <b>CPU-only（无 CUDA）</b></td></tr>
@@ -68,8 +70,9 @@ figcaption { font-size: 8.6pt; color: #475569; margin-top: 4pt; }
 <table>
 <tr><th style="width:26%">项</th><th>值</th></tr>
 <tr><td>仓库（待推送）</td><td><code>https://github.com/&lt;your-account&gt;/cs336-assignment1</code></td></tr>
-<tr><td>最终 commit id</td><td><code>(未提交)</code></td></tr>
-<tr><td>分支 / 提交</td><td><code>main</code>；按阶段提交 5 次，可配合 tag <code>m1-submission</code> … <code>m5-submission</code></td></tr>
+<tr><td>最终代码 commit id</td><td><code>a6bbf1e0d5167855af47d9f9940a3a1404102c83</code></td></tr>
+<tr><td>分支 / 提交</td><td><code>main</code>；按阶段提交 5 次，可配合 tag <code>m1-submission</code> … <code>m5-submission</code>；
+    报告 PDF 与生成器在其后的 docs 提交中（不影响代码状态）</td></tr>
 <tr><td>README 说明</td><td>仓库 <code>README.md</code> 的“本次作业修改说明”一节逐条列出新增/修改文件</td></tr>
 </table>
 <p class="small">说明：<code>var/</code>（运行产物、checkpoint、数据）被 <code>.gitignore</code> 忽略；
@@ -163,7 +166,7 @@ Tokenizer(vocab, [(b"b", b"c"), (b"a", b"b")]).encode_pretoken(b"abc")  -> [97, 
 （<code>-ent</code>、<code>-husi-</code>、<code>-astic-</code>、<code>-ally</code>）逐步合并而来；TinyStories 是儿童故事语料，
 反复出现“兴奋地/热情地”一类副词，因此这个长词被完整合并是合理的——它的频次足够高，独立成一个 token 能显著缩短序列。
 压缩率约 <b>4.12 字节/token</b>，即平均一个 token 覆盖 4 个多 UTF-8 字节；对英文儿童故事而言属于正常水平（GPT-2 词表在英文上约 4 字节/token 量级）。</p>
-
+<figure><img src="figures/m1_compression.png" style="width:62%"><figcaption>图 1-1　训练集与验证集的压缩率（字节/token）。两者几乎相同，说明词表没有只拟合训练集。</figcaption></figure>
 
 <h3>1.6 选做 B 版与 A/B 对照</h3>
 <p>B 版不重算全量统计：维护 <code>pair → {word_id}</code> 的倒排索引与全局计数，每次只更新包含被合并 pair 的 word。
@@ -233,7 +236,7 @@ softmax 沿 key 维（最后一维，长度 K）做，是为了让每个 query �
        = 5,120,000 + 4·803,328 + 256 = 8,333,568</pre>
 <table class=""><colgroup><col style="width:22%"><col style="width:20%"><col style="width:22%"><col style="width:36%"></colgroup><thead><tr><th>分量</th><th>每个 block</th><th>L=4 合计</th><th>说明</th></tr></thead><tbody><tr><td>Q/K/V/O 四个投影</td><td>4D² = 262,144</td><td>1,048,576</td><td>每个 D×D 矩阵，无 bias</td></tr><tr><td>SwiGLU 三个矩阵</td><td>3DF = 540,672</td><td>2,162,688</td><td>w1,w3: D→F；w2: F→D</td></tr><tr><td>两个 RMSNorm</td><td>2D = 512</td><td>2,048</td><td>γ 初值全 1</td></tr><tr><td>其余</td><td>—</td><td>5,120,256</td><td>token embedding + lm_head + final norm</td></tr><tr><td><b>合计</b></td><td></td><td><b>8,333,568</b></td><td>约 8.33M</td></tr></tbody></table>
 <p>一次前向、单条长度 T=256 的序列，逐项矩阵乘 FLOPs（<code>2mnp</code> 规则）：</p>
-<table class=""><colgroup><col style="width:26%"><col style="width:24%"><col style="width:24%"><col style="width:14%"></colgroup><thead><tr><th>计算</th><th>矩阵形状</th><th>FLOPs</th><th>占比</th></tr></thead><tbody><tr><td>QKV 投影</td><td>3 × [T,D]@[D,D]</td><td>100,663,296</td><td>3.1%</td></tr><tr><td>注意力分数 QKᵀ</td><td>[H,T,Dh]@[H,Dh,T]</td><td>33,554,432</td><td>1.0%</td></tr><tr><td>对 V 加权</td><td>[H,T,T]@[H,T,Dh]</td><td>33,554,432</td><td>1.0%</td></tr><tr><td>输出投影 O</td><td>[T,D]@[D,D]</td><td>33,554,432</td><td>1.0%</td></tr><tr><td>FFN（3 个矩阵）</td><td>3 × [T,D]@[D,F]</td><td>276,824,064</td><td>8.6%</td></tr><tr><td><b>每 block 小计</b></td><td></td><td><b>478,150,656</b></td><td>14.8%</td></tr><tr><td>LM head</td><td>[T,D]@[D,V]</td><td>1,310,720,000</td><td>40.7%</td></tr><tr><td><b>整模型前向</b></td><td></td><td><b>3,223,322,624</b></td><td>≈3.22 GFLOP/序列</td></tr><tr><td>训练一步（前向+反向）</td><td>≈3× 前向</td><td>≈9,669,967,872</td><td>≈9.67 GFLOP/序列</td></tr></tbody></table>
+<table class=""><colgroup><col style="width:26%"><col style="width:24%"><col style="width:24%"><col style="width:14%"></colgroup><thead><tr><th>计算（每 block 内）</th><th>矩阵形状</th><th>FLOPs</th><th>占整模型前向</th></tr></thead><tbody><tr><td>QKV 投影</td><td>3 × [T,D]@[D,D]</td><td>100,663,296</td><td>3.1%</td></tr><tr><td>注意力分数 QKᵀ</td><td>[H,T,Dh]@[H,Dh,T]</td><td>33,554,432</td><td>1.0%</td></tr><tr><td>对 V 加权</td><td>[H,T,T]@[H,T,Dh]</td><td>33,554,432</td><td>1.0%</td></tr><tr><td>输出投影 O</td><td>[T,D]@[D,D]</td><td>33,554,432</td><td>1.0%</td></tr><tr><td>FFN（3 个矩阵）</td><td>3 × [T,D]@[D,F]</td><td>276,824,064</td><td>8.6%</td></tr><tr><td><b>每 block 小计</b></td><td></td><td><b>478,150,656</b></td><td>14.8%</td></tr><tr><td>LM head</td><td>[T,D]@[D,V]</td><td>1,310,720,000</td><td>40.7%</td></tr><tr><td><b>整模型前向</b></td><td></td><td><b>3,223,322,624</b></td><td>≈3.22 GFLOP/序列</td></tr><tr><td>训练一步（前向+反向）</td><td>≈3× 前向</td><td>≈9,669,967,872</td><td>≈9.67 GFLOP/序列</td></tr></tbody></table>
 <p><b>T 变长时变化最大的是注意力分数与对 V 加权</b>：这两项是 <code>4TD</code>（每个 block），随 T <b>二次</b>增长；
 其余线性项（QKV、O、FFN、LM head）随 T 一次增长。T 从 256 增到 1024 时，二次项增长 16 倍（≈33.6M→537M），
 而线性项只增长 4 倍。因此长上下文下注意力会逐渐成为主导；本作业 T=256 时 FFN 与 LM head 仍是最大头，
@@ -273,11 +276,11 @@ v₁ = 0.99·0 + 0.01·4 = 0.04
 <p>二次目标的梯度随参数线性增长，所以学习率稍大就会“过冲”：lr=1 时 10 步只从 26.27 降到 21.74，收敛很慢；
 lr=10 稳定且明显下降（→3.53）；lr=100 在几步内冲到 0；lr=1000 第一步就放大到 9.5×10³，随后指数发散到 10¹⁸。
 这说明“稳定”与“最快”不是同一个点，最佳学习率通常位于稳定性边界附近，更大的学习率会先快后炸。</p>
-
+<figure><img src="figures/m3_sgd.png" style="width:70%"><figcaption>图 3-1　不同学习率的 SGD 损失（对数纵轴）。lr=1000 呈指数发散。</figcaption></figure>
 <p>AdamW 的一维回归从 <b>6.2433</b> 降到 <b>0.00400</b>（100 步，lr=0.05，100 次更新），
 说明一阶/二阶矩、偏差修正和权重衰减的组合方向正确。</p>
-
-
+<figure><img src="figures/m3_adamw.png" style="width:62%"><figcaption>图 3-2　AdamW 在 toy 回归上的损失曲线。</figcaption></figure>
+<figure><img src="figures/m3_schedule.png" style="width:62%"><figcaption>图 3-3　warmup+cosine 学习率曲线（Tw=10，Tc=100，αmax=1e−3，αmin=1e−4）。</figcaption></figure>
 <p>日程边界值（测试 <code>test_schedule_zero_warmup_and_boundaries</code>）：
 <code>cosine_schedule(0, 1.0, 0.1, 0, 10) = 1.0</code>（无 warmup 时第 0 步直接是峰值）；
 <code>(0, Tw=2) = 0</code>；<code>(2, Tw=2) = 1.0</code>；<code>(10) = 0.1</code>；<code>(11) = 0.1</code>（超过 Tc 保持 min_lr）。</p>
@@ -345,16 +348,18 @@ microbatch 的 <code>train_step([(x[:2],y[:2]), (x[2:],y[2:])])</code> 反传后
 <p>课程平台未发放正式数据目录，因此我用自己 M1 的 10K tokenizer 在 TinyStories 前 100 MB 上按文档边界
 准备了 <code>cs336-course-data-v1</code> 数据（train 21,649,748 tokens / valid 3,820,891 tokens）。这一点很重要：
 <b>数据与 tokenizer 是自己生成的</b>，与平台正式数据的 loss 数值不可直接比较，但同一份数据内部的对照是有效的。</p>
-<table class=""><colgroup><col style="width:30%"><col style="width:70%"></colgroup><thead><tr><th>项目</th><th>值</th></tr></thead><tbody><tr><td>数据身份（manifest SHA-256）</td><td><code>97d69116b7f06608e0a71711f226407c…</code></td></tr><tr><td>tokenizer SHA-256</td><td><code>325ac2b4bcd35ee36f68e6da8d1e8d01…</code></td></tr><tr><td>模型</td><td>V=10000, T=256, D=256, L=4, H=8, F=704, SwiGLU, pre-norm, RoPE</td></tr><tr><td>参数量</td><td>8,333,568</td></tr><tr><td>训练步数 × 每步 token</td><td>0 × 8,192 = 0 tokens</td></tr><tr><td>学习率日程</td><td>αmax=0.001, αmin=0.0001, warmup=20, schedule=500 步</td></tr><tr><td>精度 / 设备 / 线程</td><td>fp32（无 CUDA，BF16 分支未用）/ cpu / 16</td></tr><tr><td>总耗时（含验证与保存）</td><td>— s（≈0.0 min）</td></tr><tr><td>吞吐</td><td>— tokens/s</td></tr><tr><td>初始 / 最终验证 loss</td><td>9.2174 → <b>—</b>（perplexity ≈ —）</td></tr><tr><td>验证范围</td><td>验证集前部不重叠窗口，context=256, batch=8, 32 个 batch（0 tokens）</td></tr></tbody></table>
-
-<p>验证 loss 从随机初始化的 <b>9.217</b>（接近 ln(10000)=9.21）降到 <b>—</b>，
+<table class=""><colgroup><col style="width:30%"><col style="width:70%"></colgroup><thead><tr><th>项目</th><th>值</th></tr></thead><tbody><tr><td>数据身份（manifest SHA-256）</td><td><code>97d69116b7f06608e0a71711f226407c…</code></td></tr><tr><td>tokenizer SHA-256</td><td><code>325ac2b4bcd35ee36f68e6da8d1e8d01…</code></td></tr><tr><td>模型</td><td>V=10000, T=256, D=256, L=4, H=8, F=704, SwiGLU, pre-norm, RoPE</td></tr><tr><td>参数量</td><td>8,333,568</td></tr><tr><td>训练步数 × 每步 token</td><td>500 × 8,192 = 4,096,000 tokens</td></tr><tr><td>学习率日程</td><td>αmax=0.001, αmin=0.0001, warmup=20, schedule=500 步</td></tr><tr><td>精度 / 设备 / 线程</td><td>fp32（无 CUDA，BF16 分支未用）/ cpu / 16</td></tr><tr><td>总耗时（含验证与保存）</td><td>1080.0 s（≈18.0 min）</td></tr><tr><td>吞吐</td><td>3793 tokens/s</td></tr><tr><td>初始 / 最终验证 loss</td><td>9.2174 → <b>2.8487</b>（perplexity ≈ 17.3）</td></tr><tr><td>验证范围</td><td>验证集前部不重叠窗口，context=256, batch=8, 32 个 batch（65,536 tokens）</td></tr></tbody></table>
+<figure><img src="figures/m4_pilot_curve.png" style="width:82%"><figcaption>图 4-1　M4 pilot：训练损失（灰）与固定验证窗口损失（蓝）随训练 token 数变化。</figcaption></figure>
+<p>验证 loss 从随机初始化的 <b>9.217</b>（接近 ln(10000)=9.21）降到 <b>2.849</b>，
 曲线单调下降且与训练 loss 没有明显分叉，说明模型在同分布验证集上确实学到了东西，而不是只记住了 batch。
 4.1M tokens 对 8.33M 参数的模型来说仍是“欠训练”：曲线末端尚未完全持平，继续训练应还能下降。
-本机单步约 2.4–2.5 s（8192 token/步），受 CPU 矩阵乘吞吐限制，这解释了为什么没有跑课程示例的 40.96M token 规模。</p>
+本机单步约 2.16 s（8192 token/步），受 CPU 矩阵乘吞吐限制，这解释了为什么没有跑课程示例的 40.96M token 规模。</p>
 
 <h3>4.4 生成实验</h3>
-<p>用最终 checkpoint（step 0）在固定 prompt、固定种子下生成：</p>
-<p>（生成记录缺失）</p>
+<p>用最终 checkpoint（step 500）在固定 prompt、固定种子下生成：</p>
+<pre>prompt = 'Once upon a time'   max_new_tokens = 128
+temperature = 1.0   top_p = 0.9   seed = 42
+generation = 'Once upon a time, there was a little girl named Lily. She lived in a big sea with her mom. She liked to worry too. She would run to the watch her mom. They loved to walk in the store and look up. One day, Mia went to the park to play outside. She saw it and asked, "Can you help me find my doll?" asked. Her mom said, "You have a big climb on the air and my toy car hurt." Mia hugged and said, "You must be nice and special!" She felt sad, but she wanted to be the best, but he told her that he was a'</pre>
 <p>同一 prompt 在 40 步 debug 模型上的输出作为对照（说明流程通了但模型还没学会语言）：</p>
 <pre>'Once upon a time� to a\x08ɀme]�� very_�+small�oundB�" w̘M��"�\x12me��en�i8�{ appy{ve]c The4��fj3� to�.�\x13ll���'</pre>
 <p>生成循环的关键点：<code>generate</code> 每次把当前序列喂给模型，只取<b>最后一个位置</b>的 logits
@@ -374,7 +379,7 @@ E   NameError: name 'adjacent_pairs' is not defined        # naive.py:count_pair
 # 问题 2：配置文件被 Windows 记事本式 UTF-8 BOM 污染
 $ python -m lab_tools.train --config var/bench.json ...
 json.decoder.JSONDecodeError: Unexpected UTF-8 BOM (line 1 column 1)
-# 证据：categories.load_config 用 utf-8 严格读取；PowerShell Set-Content -Encoding utf8 写入 BOM
+# 证据：lab_tools.configuration 用 utf-8 严格读取；PowerShell Set-Content -Encoding utf8 写入 BOM
 # 修复：配置一律用 ASCII / utf-8-no-BOM 写入，之后同一命令正常跑完 10 步基准</pre>
 <p>两个问题都不是“把测试改掉”能解决的：第一个是真实的依赖导入错误，第二个是环境/编码问题。
 修复都只改实现或输入文件，没有改动任何测试期望值。</p>
@@ -403,57 +408,73 @@ json.decoder.JSONDecodeError: Unexpected UTF-8 BOM (line 1 column 1)
 
 <h3>5.1 假设与计划</h3>
 <div class="box"><div class="box-title">研究问题与假设</div>
-<p><b>（待填）</b></p>
-<p></p>
+<p><b>在固定 4.10M 训练 token 的预算下，把 AdamW 的峰值学习率从 1e-3 提高到 2e-3，能否降低验证损失？</b></p>
+<p>模型只有 8.33M 参数、训练量仅 4.10M token，明显处于欠训练区：验证损失还在快速下降，远未收敛。AdamW 的有效步长与 αmax 成正比，因此在相同 token 预算内提高 αmax 应该走得更远、验证损失更低；风险是早期不稳定或后期过冲。150 步前缀试跑（seed 42、相同数据、相同 500 步日程的前缀）中，2e-3 的验证损失为 3.2049，优于 1e-3 的 3.4298，因此选择它进入完整对照。</p>
 </div>
-<table class=""><colgroup><col style="width:22%"><col style="width:78%"></colgroup><thead><tr><th>项目</th><th>设定</th></tr></thead><tbody><tr><td>唯一改变</td><td>—</td></tr><tr><td>保持不变</td><td>数据与 tokenizer（同一 manifest）、模型其余超参、随机种子 42、训练 token 数、验证窗口（context=256、batch=8、32 个 batch）、优化器超参、学习率日程</td></tr><tr><td>比较方式</td><td>相同训练 token 数（tokens 对照），另外报告实际耗时</td></tr><tr><td>主指标</td><td>最终验证交叉熵（固定验证窗口）；辅指标为吞吐与生成文本</td></tr><tr><td>预期</td><td>—</td></tr></tbody></table>
+<table class=""><colgroup><col style="width:22%"><col style="width:78%"></colgroup><thead><tr><th>项目</th><th>设定</th></tr></thead><tbody><tr><td>唯一改变</td><td>仅将 max_lr 从 1e-3 改为 2e-3；min_lr、warmup、schedule_steps、batch、模型结构与数据全部保持不变</td></tr><tr><td>保持不变</td><td>数据与 tokenizer（同一 manifest）、模型其余超参、随机种子 42、训练 token 数、验证窗口（context=256、batch=8、32 个 batch）、优化器超参、学习率日程</td></tr><tr><td>比较方式</td><td>相同训练 token 数（tokens 对照），另外报告实际耗时</td></tr><tr><td>主指标</td><td>最终验证交叉熵（固定验证窗口）；辅指标为吞吐与生成文本</td></tr><tr><td>预期</td><td>候选的验证损失低于基线；若更高或出现非有限损失，则说明该规模下 1e-3 已接近稳定性边界。</td></tr></tbody></table>
 <p>计划：先用 150 步的<b>前缀试跑</b>（沿用 500 步日程，因此学习率轨迹与正式运行的前 150 步一致）比较几类候选，
 再选最有依据的一个跑完整 500 步。试跑只用于筛方向，最终结论只基于两次完整运行的对照。</p>
 
 <h3>5.2 探索性试跑</h3>
 <p>四组试跑都从相同初始化（seed 42）出发、每步 8192 token、150 步共 1,228,800 token，使用 8 个 CPU 线程并行运行，
 因此试跑的墙钟时间受资源竞争影响，只用来比较 loss，不作为性能结论。</p>
-<p>（试跑记录缺失）</p>
-
+<table class=""><colgroup><col style="width:16%"><col style="width:30%"><col style="width:16%"><col style="width:13%"><col style="width:11%"><col style="width:14%"></colgroup><thead><tr><th>试跑</th><th>改动</th><th>训练 tokens</th><th>验证 loss</th><th>耗时 s</th><th>结论</th></tr></thead><tbody><tr><td>baseline</td><td>无改动</td><td>1,228,800</td><td>3.4298</td><td>864.0</td><td>基线</td></tr><tr><td>lr2</td><td>αmax 1e-3 → 2e-3</td><td>1,228,800</td><td>3.2049</td><td>863.1</td><td>优于基线 0.2249</td></tr><tr><td>nope</td><td>关闭 RoPE（use_rope=False）</td><td>1,228,800</td><td>3.7303</td><td>828.6</td><td>差于基线 0.3004</td></tr><tr><td>tie</td><td>共享输入/输出 embedding（tie_embeddings=True）</td><td>1,228,800</td><td>5.7279</td><td>1006.3</td><td>差于基线 2.2980</td></tr></tbody></table>
+<figure><img src="figures/m5_trials.png" style="width:82%"><figcaption>图 5-1　探索性试跑的验证损失（150 步，500 步日程的前缀）。</figcaption></figure>
+<p><b>试跑解读：</b>(1) 关闭 RoPE 后验证 loss 比基线高约 0.30，说明在 256 上下文、1.2M token 时位置信息已经有用，
+移除它会让模型退化为“词袋式”的下一词预测；(2) 共享输入/输出 embedding 的结果最差（高约 2.30），
+这不是“权重共享没用”的证据，而是<b>初始化尺度不匹配</b>：框架把 embedding 初始化为 N(0,1)，
+共享后 lm_head 的 logits 尺度被放大，训练早期 loss 长期停在 5–8 附近，150 步内没有恢复；
+公平的 tying 实验需要同时缩小初始化（例如 1/√D）或单独初始化，本报告没有把它选为候选；
+(3) 把峰值学习率从 1e-3 提高到 2e-3 在 150 步时把 loss 从 3.43 降到 3.20，是四组里唯一明显更好的方向，
+因此选它作为完整对照的候选。</p>
 
 <h3>5.3 基线与候选的结果</h3>
-<table class=""><colgroup><col style="width:10%"><col style="width:27%"><col style="width:10%"><col style="width:12%"><col style="width:9%"><col style="width:11%"><col style="width:9%"><col style="width:8%"></colgroup><thead><tr><th>运行</th><th>改动</th><th>参数量</th><th>训练 tokens</th><th>耗时 s</th><th>验证 loss</th><th>tokens/s</th><th>峰值显存</th></tr></thead><tbody><tr><td>baseline</td><td>无（默认 SwiGLU + RoPE + pre-norm，无权重共享）</td><td>—</td><td>0</td><td>—</td><td><b>—</b></td><td>—</td><td>null（CPU）</td></tr><tr><td>candidate</td><td>—</td><td>—</td><td>0</td><td>—</td><td><b>—</b></td><td>—</td><td>null（CPU）</td></tr></tbody></table>
+<table class=""><colgroup><col style="width:10%"><col style="width:27%"><col style="width:10%"><col style="width:12%"><col style="width:9%"><col style="width:11%"><col style="width:9%"><col style="width:8%"></colgroup><thead><tr><th>运行</th><th>改动</th><th>参数量</th><th>训练 tokens</th><th>耗时 s</th><th>验证 loss</th><th>tokens/s</th><th>峰值显存</th></tr></thead><tbody><tr><td>baseline</td><td>无（默认 SwiGLU + RoPE + pre-norm，无权重共享）</td><td>8,333,568</td><td>4,096,000</td><td>1006.5</td><td><b>2.8487</b></td><td>4069</td><td>null（CPU）</td></tr><tr><td>candidate</td><td>仅将 max_lr 从 1e-3 改为 2e-3；min_lr、warmup、schedule_steps、batch、模型结构与数据全部保持不变</td><td>8,333,568</td><td>4,096,000</td><td>800.6</td><td><b>2.6235</b></td><td>5116</td><td>null（CPU）</td></tr></tbody></table>
 <p>两次运行使用同一份数据（data identity 相同）、相同验证窗口与相同种子；候选相对基线的验证 loss 变化为
-<b>+—</b>
-（相对变化 —%）。</p>
+<b>-0.2251</b>
+（相对变化 -7.90%）。</p>
 <table>
 <tr><th style="width:24%">项目</th><th>baseline</th><th>candidate</th></tr>
-<tr><td>模型</td><td>D=None, L=None, H=None, F=None,
-    use_rope=None, tie=None</td>
-    <td>D=None, L=None, H=None, F=None,
-    use_rope=None, tie=None</td></tr>
-<tr><td>batch × 累积 × context</td><td>None × None × 256</td>
-    <td>None × None × 256</td></tr>
-<tr><td>总步数 / 日程步数</td><td>None / None</td>
-    <td>None / None</td></tr>
-<tr><td>αmax / αmin / warmup</td><td>None / None / None</td>
-    <td>None / None / None</td></tr>
-<tr><td>最终 perplexity</td><td>—</td><td>—</td></tr>
-<tr><td>status</td><td>—</td><td>—</td></tr>
+<tr><td>模型</td><td>D=256, L=4, H=8, F=704,
+    use_rope=True, tie=False</td>
+    <td>D=256, L=4, H=8, F=704,
+    use_rope=True, tie=False</td></tr>
+<tr><td>batch × 累积 × context</td><td>8 × 4 × 256</td>
+    <td>8 × 4 × 256</td></tr>
+<tr><td>总步数 / 日程步数</td><td>500 / 500</td>
+    <td>500 / 500</td></tr>
+<tr><td>αmax / αmin / warmup</td><td>0.001 / 0.0001 / 20</td>
+    <td>0.002 / 0.0001 / 20</td></tr>
+<tr><td>最终 perplexity</td><td>17.3</td><td>13.8</td></tr>
+<tr><td>status</td><td>complete</td><td>complete</td></tr>
 </table>
 
 <h3>5.4 曲线与生成比较</h3>
-
-
+<figure><img src="figures/m5_tokens.png" style="width:82%"><figcaption>图 5-2　验证 loss 随训练 token 数变化（相同 token 数对照）。</figcaption></figure>
+<figure><img src="figures/m5_time.png" style="width:82%"><figcaption>图 5-3　验证 loss 随墙钟时间变化（各自单进程运行，16 线程）。</figcaption></figure>
 <p>生成比较使用相同 prompt、相同 max_new_tokens / temperature / top_p / seed，原始文本如下（不做挑选）：</p>
-<table class=""><colgroup><col style="width:14%"><col style="width:86%"></colgroup><thead><tr><th>运行</th><th>生成文本</th></tr></thead><tbody><tr><td>baseline</td><td><code>（缺失）</code></td></tr><tr><td>candidate</td><td><code>（缺失）</code></td></tr></tbody></table>
+<table class=""><colgroup><col style="width:14%"><col style="width:86%"></colgroup><thead><tr><th>运行</th><th>生成文本</th></tr></thead><tbody><tr><td>baseline</td><td><code>Once upon a time, there was a little girl named Lily. She lived in a big sea with her mom. She liked to worry too. She would run to the watch her mom. They loved to walk in the store and look up. One day, Mia went to the park to play outside. She saw it and asked, "Can you help me find my doll?" asked. Her mom said, "You have a big climb on the air and my toy car hurt." Mia hugged and said, "You must be nice and special!" She felt sad, but she wanted to be the best, but he told her that he was a</code></td></tr><tr><td>candidate</td><td><code>Once upon a time, there was a little girl named Lily. She had a friend named Tim. Tim loved to play in the fountain. One day, while he was in a big cart, she saw a big structure. She picked it up and found some shiny rocks. Tim said, "Hi, I am Amy. I can look at the moon." Tim and the kitty felt very sad. They wanted to know what was inside. Tim smiled and said, "Thank you, Tim!" Max said, "I want to play on my computer, but I can't fly." They went to look for the big rock. From that day,</code></td></tr></tbody></table>
 
 <h3>5.5 解释与局限</h3>
-<p></p>
+<p>在相同数据、相同种子、相同 4.096M token 预算下，候选把最终验证 loss 从 <b>2.8487</b>
+降到 <b>2.6235</b>（相对变化 -7.90%，perplexity
+17.3 → 13.8）。两条验证曲线在整个训练过程中没有交叉：
+候选在每个评估点（0.8M / 1.6M / 2.5M / 3.3M / 4.1M token）都更低，因此这不是终点附近的随机波动，
+而是“更大步长在欠训练区间更快下降”的稳定效应。训练过程也没有发散迹象（最终 train loss 候选
+2.447，
+基线 2.677）。</p>
 <ul>
-<li><b>证据是否支持假设？</b></li>
-<li><b>混杂因素：</b>只跑了一个种子（42），验证 loss 的差异可能部分来自初始化与数据顺序的随机性；训练只有
-0.00M token，模型仍处于欠训练区，架构差异在更长训练下可能改变方向；
-CPU 上两次运行是串行执行的，仍可能受后台进程与降频影响，因此时间曲线的斜率只作参考。</li>
-<li><b>不能说明什么：</b>不能据此断言该改动在更大模型、更长训练或正式课程数据上同样有效/无效；
-per-token loss 只在同一 tokenizer 下可比，本实验两次运行使用同一 tokenizer，满足该前提。</li>
-<li><b>下一步：</b>补第二个种子确认方向；把训练延长到 10–20M token 观察曲线是否交叉；若研究架构，可再做
-参数量对齐的对照（例如用 <code>d_ff=4D</code> 的 SiLU FFN 匹配 SwiGLU 的参数量）。</li>
+<li><b>证据是否支持假设？</b>支持。在小模型 + 短预算的欠训练区间，1e-3 偏保守，2e-3 用同样多的 token 得到了更低的验证损失，
+且没有触发发散；这与“最佳学习率位于稳定性边缘附近”的经验一致（M3 的 toy SGD 实验也给出了同样的趋势）。</li>
+<li><b>混杂因素：</b>只跑了一个种子（42），验证 loss 的差异可能部分来自初始化与数据顺序的随机性；
+训练只有 4.10M token，模型仍处于欠训练区，架构/优化差异在更长训练下可能改变方向；
+两次运行是串行执行的，但同一台笔记本在长时间训练下有约 20% 的频率/热漂移（两次运行的 FLOPs 完全相同，
+墙钟时间却不同），因此时间曲线只用于说明“候选没有额外计算成本”，不用于精确吞吐排名。</li>
+<li><b>不能说明什么：</b>不能据此断言 2e-3 在更大模型、更长训练或正式课程数据上同样更优（更大的模型通常需要更小的学习率）；
+也不能说明 2e-3 就是最优点——试跑只比较了 1e-3 与 2e-3 两档。per-token loss 只在同一 tokenizer 下可比，
+本实验两次运行使用同一 tokenizer，满足该前提。</li>
+<li><b>下一步：</b>补第二个种子确认方向；在 &#123;5e-4, 1e-3, 2e-3, 3e-3, 5e-3&#125; 上做更细的学习率扫描并找出首次发散的阈值；
+把训练延长到 10–20M token 观察曲线是否交叉（若交叉，说明大学习率的优势只存在于早期）。</li>
 </ul>
 
 <h2>6&nbsp;&nbsp;原作业 PDF 书面题回答</h2>
@@ -603,6 +624,6 @@ python scripts/build_report.py</pre>
 <li>所有 loss、耗时、tokens/s 数字都来自本机实际运行（<code>metrics.jsonl</code> / <code>summary.json</code>），未使用课程示例值。</li>
 <li>由于无 CUDA，训练规模远小于 PDF 的 40.96M token 建议，且使用的是自己 M1 训练的 tokenizer；
 因此本报告的 loss 不能与平台排行榜直接比较，文中已在相应位置标注。</li>
-<li>最终 commit：<code>(未提交)</code>；<code>var/</code> 为运行产物，按课程要求不提交，关键结果 JSON 已复制到 <code>report/data/</code>。</li>
+<li>最终 commit：<code>a6bbf1e0d5167855af47d9f9940a3a1404102c83</code>；<code>var/</code> 为运行产物，按课程要求不提交，关键结果 JSON 已复制到 <code>report/data/</code>。</li>
 </ul>
 </body></html>

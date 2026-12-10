@@ -30,6 +30,9 @@ def metrics(name):
 
 
 def git_commit():
+    pinned = DATA / "code_commit.txt"
+    if pinned.exists():
+        return pinned.read_text(encoding="utf-8").strip()
     try:
         out = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True

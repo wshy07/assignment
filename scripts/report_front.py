@@ -86,8 +86,9 @@ def section_delivery(ctx):
 <table>
 <tr><th style="width:26%">项</th><th>值</th></tr>
 <tr><td>仓库（待推送）</td><td><code>https://github.com/&lt;your-account&gt;/cs336-assignment1</code></td></tr>
-<tr><td>最终 commit id</td><td><code>{ctx['commit']}</code></td></tr>
-<tr><td>分支 / 提交</td><td><code>main</code>；按阶段提交 5 次，可配合 tag <code>m1-submission</code> … <code>m5-submission</code></td></tr>
+<tr><td>最终代码 commit id</td><td><code>{ctx['commit']}</code></td></tr>
+<tr><td>分支 / 提交</td><td><code>main</code>；按阶段提交 5 次，可配合 tag <code>m1-submission</code> … <code>m5-submission</code>；
+    报告 PDF 与生成器在其后的 docs 提交中（不影响代码状态）</td></tr>
 <tr><td>README 说明</td><td>仓库 <code>README.md</code> 的“本次作业修改说明”一节逐条列出新增/修改文件</td></tr>
 </table>
 <p class="small">说明：<code>var/</code>（运行产物、checkpoint、数据）被 <code>.gitignore</code> 忽略；
