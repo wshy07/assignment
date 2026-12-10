@@ -1,0 +1,45 @@
+{
+  "wall_seconds_total": 1009.6326837000088,
+  "runs": [
+    {
+      "name": "baseline",
+      "change": "无改动",
+      "steps": 150,
+      "tokens": 1228800,
+      "val_loss": 3.4298347383737564,
+      "seconds": 864.0077377000125,
+      "status": "complete",
+      "verdict": "基线"
+    },
+    {
+      "name": "lr2",
+      "change": "αmax 1e-3 → 2e-3",
+      "steps": 150,
+      "tokens": 1228800,
+      "val_loss": 3.2048995345830917,
+      "seconds": 863.1499336000415,
+      "status": "complete",
+      "verdict": "优于基线 0.2249"
+    },
+    {
+      "name": "nope",
+      "change": "关闭 RoPE（use_rope=False）",
+      "steps": 150,
+      "tokens": 1228800,
+      "val_loss": 3.7302629351615906,
+      "seconds": 828.6132819999475,
+      "status": "complete",
+      "verdict": "差于基线 0.3004"
+    },
+    {
+      "name": "tie",
+      "change": "共享输入/输出 embedding（tie_embeddings=True）",
+      "steps": 150,
+      "tokens": 1228800,
+      "val_loss": 5.727875977754593,
+      "seconds": 1006.2926438999712,
+      "status": "complete",
+      "verdict": "差于基线 2.2980"
+    }
+  ]
+}

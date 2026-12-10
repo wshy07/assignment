@@ -1,0 +1,2247 @@
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+CS336 作业1（基础）
+构建Transformer 语言模型
+完整中文译本
+版本26.0.3
+CS336 课程组
+2026 年春季
+译本说明
+本译本对应随附于课程仓库的cs336_assignment1_basics.pdf（47 页，v26.0.3），按原文顺
+序翻译正文、题目、示例、脚注、图表说明与参考文献。函数名、变量名、命令、测试名、代
+码中的数据和数学记号保持原样；代码注释按需翻译。原文页码标记便于双向核对，译本分
+页不与原文一一对应。
+这是原始作业说明的中文翻译，不是本地五阶段教学改编版。因此，原文的资源限制、提交方
+式、实验规模和AI 政策均予保留。本译本不补写题目答案，也不改变原作业要求。图1、图
+2、图3 以中文标签重绘，含义与原图一致；原文中的交叉引用保留其章节或公式编号。英文
+语料和生成样例保留原文并附译文；数学、代码示例中的数据不作翻译。文末另列译注，说
+明原文中少量需注意的表述。
+目录
+1
+作业概述
+3
+2
+字节对编码（BPE）分词器
+5
+2.1
+Unicode 标准. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5
+2.2
+Unicode 编码. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5
+2.3
+子词分词. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6
+2.4
+BPE 分词器训练. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7
+2.5
+BPE 分词器训练实验
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+9
+2.6
+BPE 分词器：编码与解码. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11
+2.6.1
+编码文本. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11
+2.6.2
+解码文本. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12
+2.7
+实验. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13
+3
+Transformer 语言模型架构
+13
+3.1
+Transformer 语言模型. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+14
+3.2
+说明：批处理、Einsum 与高效计算. . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+15
+3.2.1
+数学记法与内存排列. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+17
+3.3
+基本构件：线性层与嵌入层
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+17
+3.3.1
+参数初始化
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+17
+3.3.2
+线性模块. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+18
+1
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+3.3.3
+嵌入模块. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+18
+3.4
+预归一化Transformer 块. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+19
+3.4.1
+均方根层归一化（RMSNorm）
+. . . . . . . . . . . . . . . . . . . . . . . . . . .
+19
+3.4.2
+逐位置前馈网络. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+20
+3.4.3
+相对位置嵌入. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+21
+3.4.4
+缩放点积注意力. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+22
+3.4.5
+因果多头自注意力
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+23
+3.5
+完整的Transformer 语言模型. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+24
+4
+训练Transformer 语言模型
+25
+4.1
+交叉熵损失. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+25
+4.2
+SGD 优化器
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+26
+4.2.1
+在PyTorch 中实现SGD . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+26
+4.3
+AdamW . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+28
+4.4
+学习率调度. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+29
+4.5
+梯度裁剪. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+30
+5
+训练循环
+30
+5.1
+数据加载器. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+30
+5.2
+检查点
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+31
+5.3
+训练循环. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+32
+6
+生成文本
+32
+7
+实验
+33
+7.1
+如何开展实验及提交内容. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+34
+7.2
+TinyStories
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+34
+7.2.1
+超参数调优
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+34
+7.2.2
+组合起来. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+35
+7.2.3
+调试模型架构的技巧. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+35
+7.3
+消融与架构修改. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+37
+7.4
+在OpenWebText 上运行. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+39
+7.5
+自主修改与排行榜. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+40
+参考文献
+41
+译注：原文表述提示
+43
+2
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+〔原文第1 页〕
+1
+作业概述
+在本次作业中，你将从零构建训练一个标准Transformer 语言模型（LM）所需的全部组件，并训练
+一些模型。
+你需要实现的内容
+1. 字节对编码（BPE）分词器（第2 节）。
+2. Transformer 语言模型（LM，第3 节）。
+3. 交叉熵损失函数和AdamW 优化器（第4 节）。
+4. 训练循环，支持模型与优化器状态的序列化及加载（第5 节）。
+你需要运行的内容
+1. 在TinyStories 数据集上训练BPE 分词器。
+2. 用训练好的分词器编码数据集，将其转换为整数ID 序列。
+3. 在TinyStories 数据集上训练Transformer 语言模型。
+4. 用训练好的Transformer 语言模型生成样本，并评估困惑度。
+5. 在OpenWebText 上训练模型，并将得到的困惑度提交到排行榜。
+允许使用的内容
+我们要求你从零构建每个组件。具体而言，除了下列内容，不得使用torch.nn、torch.nn.functional
+或torch.optim 中定义的任何对象：
+• torch.nn.Parameter。
+• torch.nn 中的容器类，例如Module、ModuleList、Sequential 等。1
+• torch.optim.Optimizer 基类。
+除此之外，可以使用其他PyTorch 定义。如果想使用某个函数或类，却不确定是否允许，可以在Slack
+上提问。有疑问时，请想一想：使用它是否违背本作业“从零实现”的精神。
+关于AI 工具的声明
+AI 可以完全自主地解决作业中的许多部分，这会使你更难深入参与课程内容并从中学习。
+允许使用AI 工具回答高层次的概念问题，或提供函数签名、库API 等底层编程文档。但是，不得
+使用AI 工具实现任何作业的任何部分。这既包括编程智能体，例如Cursor Agents、Codex、Claude
+Code，也包括AI 自动补全，例如Cursor Tab、GitHub Copilot。使用AI 智能体时，必须确保它使用
+课程提供的AGENTS.md 文件；使用聊天机器人时，也应将其中的提示词包含在对话中。
+〔原文第2 页〕
+我们强烈建议你在完成作业时关闭IDE 中的AI 自动补全（例如Cursor Tab、GitHub Copilot），但非
+AI 自动补全，例如自动补全函数名，完全可以使用。往届学生指出，关闭AI 自动补全有助于更深
+入地投入学习。
+完整AI 政策见这份文档。
+1完整列表见https://pytorch.org/docs/stable/nn.html#containers。
+3
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+代码是什么样的
+作业代码和本说明文档均位于GitHub：
+https://github.com/stanford-cs336/assignment1-basics
+请使用git clone 克隆仓库。如果有更新，我们会通知你，以便通过git pull 获取最新版本。
+1. cs336_basics/*：在这里编写代码。注意，这里没有提供代码，你可以完全从零自行设计！
+2. adapters.py：你的代码必须提供一组指定功能。对于每项功能，例如缩放点积注意力，只需调用
+自己写的代码，完成相应接口，例如run_scaled_dot_product_attention。注意，对adapters.py
+的修改不应包含实质性的计算逻辑；它只是连接各部分的胶水代码。
+3. test_*.py：这里包含你必须通过的所有测试，例如test_scaled_dot_product_attention。它
+们会调用adapters.py 中定义的接口。不要修改测试文件。
+如何提交
+运行make_submission.sh 构建提交用的ZIP 文件。如果有不想包含在提交压缩包中的大数据文件或
+检查点，请将相应文件加入脚本的排除列表。
+你需要向Gradescope 提交：
+• writeup.pdf：回答所有书面问题。请使用排版工具排版答案。
+• code.zip：包含你编写的全部代码。
+若要提交排行榜成绩，请向以下仓库提交拉取请求（PR）：
+https://github.com/stanford-cs336/assignment1-basics-leaderboard
+详细提交说明见排行榜仓库中的README.md。
+从哪里获取数据集
+本作业使用两个经过预处理的数据集：TinyStories [R. Eldan 等，2023] 和OpenWebText [A. Gokaslan
+等，2019]。每个数据集都是一个大型纯文本文件。
+如果你是随课程完成作业，可在计算资源指南中找到数据集下载说明。如果你是在家自行学习，可
+以使用README.md 中的命令下载这些文件。
+低资源提示：开始之前
+在课程的作业说明中，我们会提供在较少GPU 资源、甚至没有GPU 的情况下完成部分作业
+的建议。例如，有时会建议缩小数据集或模型，或说明如何在Mac 集成GPU 或CPU 上运行
+训练代码。这些“低资源提示”放在像这样的蓝色框内。即使你是在校斯坦福学生，可以使用
+课程机器，这些提示也可能帮助你更快迭代、节省时间，因此建议阅读！
+〔原文第3 页〕
+低资源提示：在Apple Silicon 或CPU 上完成作业1
+使用课程组的参考实现，在配备36 GB RAM 的Apple M4 Max 芯片上，用Metal GPU（MPS）
+不到5 分钟、用CPU 约30 分钟，就可以训练出能生成相当流畅文本的语言模型。如果这些
+术语对你来说还很陌生，不用担心！只要知道：如果你有一台较新的笔记本电脑，并且实现正
+确、高效，就能训练出一个能够较流畅地生成简单儿童故事的小语言模型。
+作业后面会说明在CPU 或MPS 上运行时需要做哪些调整。
+4
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+2
+字节对编码（BPE）分词器
+作业第一部分要训练并实现一个字节级字节对编码（BPE）分词器[R. Sennrich 等，2016；C. Wang
+等，2019]。具体而言，我们将任意Unicode 字符串表示为字节序列，并在该序列上训练BPE 分词器。
+之后，用它将文本（字符串）编码为token（整数序列），用于语言建模。
+2.1
+Unicode 标准
+Unicode 是一种将字符映射为整数码点的文本编码标准。截至Unicode 17.0（2025 年9 月发布），该标
+准定义了覆盖172 种文字系统的159,801 个字符。例如，字符“s”的码点为115，通常记作U+0073：
+U+ 是惯例前缀，0073 是115 的十六进制表示；字符“牛”的码点为29275。在Python 中，ord() 可
+以将单个Unicode 字符转换为整数表示；chr() 可以将整数Unicode 码点转换为包含对应字符的字符
+串。
+>>> ord('牛')
+29275
+>>> chr(29275)
+'牛'
+题目（unicode1）：理解Unicode（1 分）
+(a) chr(0) 返回哪个Unicode 字符？
+提交内容：一句话。
+(b) 这个字符的字符串表示（__repr__()）与打印出来的表示有什么不同？
+提交内容：一句话。
+(c) 这个字符出现在文本中时会发生什么？可以在Python 解释器中尝试以下代码，看看结果是
+否符合预期：
+>>> chr(0)
+>>> print(chr(0))
+>>> "this is a test" + chr(0) + "string"
+>>> print("this is a test" + chr(0) + "string")
+提交内容：一句话。
+〔原文第4 页〕
+2.2
+Unicode 编码
+Unicode 标准定义了字符到码点（整数）的映射，但直接基于Unicode 码点训练分词器并不实用：词
+表会大得难以处理（约15 万项），而且很稀疏，因为许多字符非常罕见。因此，我们使用Unicode 编
+码，将一个Unicode 字符转换为字节序列。Unicode 标准本身定义了UTF-8、UTF-16 和UTF-32 三种
+编码；其中UTF-8 是互联网的主流编码，超过98% 的网页使用它。
+Python 的encode() 函数可将Unicode 字符串编码为UTF-8。遍历Python 的bytes 对象，例如调用
+list()，可以取得底层字节值。最后，decode() 可以将UTF-8 字节串解码为Unicode 字符串。
+>>> test_string = "hello! こんにちは!"
+>>> utf8_encoded = test_string.encode("utf-8")
+5
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+>>> print(utf8_encoded)
+b'hello! \xe3\x81\x93\xe3\x82\x93\xe3\x81\xab\xe3\x81\xa1\xe3\x81\xaf!'
+>>> print(type(utf8_encoded))
+<class 'bytes'>
+>>> # 获取编码后字符串的字节值（0 到255 的整数）。
+>>> list(utf8_encoded)
+[104, 101, 108, 108, 111, 33, 32, 227, 129, 147, 227, 130, 147, 227, 129, 171, 227, 129,
+161, 227, 129, 175, 33]
+,→
+>>> # 一个字节不一定对应一个Unicode 字符！
+>>> print(len(test_string))
+13
+>>> print(len(utf8_encoded))
+23
+>>> print(utf8_encoded.decode("utf-8"))
+hello! こんにちは!
+将Unicode 码点转换为字节序列，例如采用UTF-8，实质上是将码点序列（具有159,801 个有效取值
+的21 位整数）变换为字节值序列（0 到255 的整数）。大小为256 的字节词表容易处理得多。采用字
+节级分词时，无需担心词表外token，因为任意输入文本都能表示为0 到255 的整数序列。
+题目（unicode2）：Unicode 编码（3 分）
+(a) 为什么训练分词器时更倾向于使用UTF-8 编码的字节，而不是UTF-16 或UTF-32？比较
+不同输入字符串在这些编码下的输出可能有所帮助。
+提交内容：一至两句话。
+(b) 下面这个函数试图将UTF-8 字节串解码为Unicode 字符串，但实现是错误的。为什么？请
+给出一个会产生错误结果的输入字节串。
+def decode_utf8_bytes_to_str_wrong(bytestring: bytes):
+return "".join([bytes([b]).decode("utf-8") for b in bytestring])
+>>> decode_utf8_bytes_to_str_wrong("hello".encode("utf-8"))
+'hello'
+提交内容：一个使decode_utf8_bytes_to_str_wrong 产生错误输出的输入字节串，以及
+一句说明函数为何错误的话。
+(c) 给出一个无法解码为任何Unicode 字符（或字符序列）的双字节序列。
+提交内容：一个例子，并用一句话解释。
+〔原文第5 页〕
+2.3
+子词分词
+字节级分词能缓解词级分词器的词表外问题，但将文本拆成字节会产生极长的输入序列，从而降低
+模型训练速度。例如，一个有10 个单词的句子，在词级语言模型中可能只有10 个token，在字符级
+模型中却可能有50 个或更多token，具体取决于单词长度。处理更长的序列，需要模型每一步进行
+更多计算。此外，更长的输入序列会在数据中形成长程依赖，使字节序列上的语言建模更加困难。
+子词分词介于词级分词与字节级分词之间。字节级分词器的词表有256 项，字节值为0 到255。子词
+分词用更大的词表换取对输入字节序列更好的压缩。例如，若字节序列b'the' 经常出现在原始训练
+文本中，将它加入词表，就可以把这个原本长为3 个token 的序列缩为1 个token。
+如何选择加入词表的子词单元？R. Sennrich 等[3] 提议使用字节对编码（BPE；P. Gage [5]）。这是一
+6
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+种压缩算法：反复将出现最频繁的一对字节替换（“合并”）为一个新的、尚未使用的索引。这个算
+法通过向词表添加子词token，尽量提高输入序列的压缩程度：如果某个词在输入文本中出现足够多
+次，它就会表示为一个子词单元。
+用BPE 构建词表的子词分词器通常称为BPE 分词器。本作业将实现字节级BPE 分词器，其词表条
+目是单个字节或合并后的字节序列，从而兼顾词表外处理和可控的输入序列长度。构建BPE 分词器
+词表的过程称为“训练”BPE 分词器。
+2.4
+BPE 分词器训练
+BPE 分词器的训练过程主要包括三个步骤。
+初始化词表
+分词器词表是字节串token 与整数ID 之间的一一映射。因为我们训练的是字节级BPE 分词器，初始
+词表就是所有可能字节的集合。共有256 种字节值，因此初始词表大小为256。
+预分词
+有了词表，原则上就可以统计文本中相邻字节出现的频率，并从最常见的字节对开始合并。但这种
+做法计算开销很大，因为每次合并都要完整扫描一遍语料。此外，直接在整个语料上合并字节，可
+能产生只在标点上不同的token，例如dog! 和dog.。虽然这些token 的语义很可能非常接近，因为
+仅有标点不同，它们仍会获得完全不同的token ID。
+〔原文第6 页〕
+为避免这个问题，我们先对语料预分词。可以将其理解为一次粗粒度分词，帮助统计相邻字符对的
+频率。例如，'text' 这个预分词片段（pre-token）可能出现10 次。统计“t”和“e”相邻的次数时，
+只要发现单词“text”中二者相邻，就可以直接加10，而不必重新遍历语料。由于训练的是字节级
+BPE，每个pre-token 都表示为UTF-8 字节序列。
+R. Sennrich 等[3] 的原始BPE 实现仅按空格预分词，即s.split(" ")。基于SentencePiece 的分词器，
+例如Llama 1 和Llama 2 的分词器，仍可见到这种方式。
+大多数现代分词器采用基于正则表达式的预分词器，这一做法源于GPT-2；参见A. Radford 等[6]。
+我们使用原始正则表达式稍作整理的版本，取自https://github.com/openai/tiktoken/pull/23
+4/files：
+>>> PAT = r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"""
+你可以交互式地用这个预分词器切分文本，以更好地理解它的行为：
+>>> # 需要安装regex 包
+>>> import regex as re
+>>> re.findall(PAT, "some text that i'll pre-tokenize")
+['some', ' text', ' that', ' i', "'ll", ' pre', '-', 'tokenize']
+不过，在实际代码中应使用re.finditer，这样在构建pre-token 到计数的映射时，就不必同时存储
+全部预分词结果。
+计算BPE 合并
+现在，输入文本已经转换为pre-token，每个pre-token 又表示为UTF-8 字节序列，可以计算BPE 合
+并，也就是训练BPE 分词器了。从高层次看，BPE 反复统计所有字节对，找到出现次数最多的一对
+7
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+（“A”，“B”），然后将它的每次出现合并为新token“AB”。这个合并后的token 被加入词表。因此，
+BPE 训练后的词表大小等于初始词表大小（这里为256），加上训练中执行的BPE 合并次数。为提高
+训练效率，不考虑跨pre-token 边界的字节对。2
+若多个字节对的频率相同，应确定性地选择字典序较大的那一对。例如，以下四对并列最高时：
+("A", "B"), ("A", "C"), ("B", "ZZ"), ("BA", "A")
+应合并("BA", "A")：
+>>> max([("A", "B"), ("A", "C"), ("B", "ZZ"), ("BA", "A")])
+('BA', 'A')
+特殊token
+某些字符串，例如<|endoftext|>，常用于编码文档边界等元数据。编码文本时，通常希望将一些字
+符串视为“特殊token”，永远不拆成多个token，也就是始终作为一个token 保留。例如，序列结束
+字符串<|endoftext|> 应始终保留为一个token，即一个整数ID，以便知道何时停止语言模型生成。
+必须将这些特殊token 加入词表，为其分配固定的token ID。
+〔原文第7 页〕
+R. Sennrich 等[3] 的算法1 给出了一个低效的BPE 分词器训练实现，基本遵循前面概述的步骤。作
+为入门练习，可以先实现并测试这个函数，检查自己的理解。
+示例（bpe_example）：BPE 训练示例
+下面是根据R. Sennrich 等[3] 改写的简化示例。假设语料包含以下文本，且词表有一个特殊
+token <|endoftext|>：
+low low low low low
+lower lower widest widest widest
+newest newest newest newest newest newest
+词表。用特殊token <|endoftext|> 和全部256 个字节值初始化词表。
+预分词。为了简化问题并专注于合并过程，本例假设预分词只按空白符切分。预分词并计数后
+得到：
+{low: 5, lower: 2, widest: 3, newest: 6}
+方便的表示形式是dict[tuple[bytes, ...], int]，例如{(l,o,w): 5, ...}。注意，即使只
+有一个字节，在Python 中它也仍是bytes 对象。Python 没有表示单个字节的byte 类型，就像
+没有表示单个字符的char 类型一样。
+合并。首先查看每一对相邻字节，并累加其所在单词的频次，得到
+{lo: 7, ow: 7, we: 8, er: 2, wi: 3, id: 3, de: 3, es: 9, st: 9, ne: 6, ew: 6}
+('e', 's') 与('s', 't') 并列最高，选择字典序更大的('s', 't')。合并后得到：
+{(l,o,w): 5, (l,o,w,e,r): 2, (w,i,d,e,st): 3, (n,e,w,e,st): 6}
+2R. Sennrich 等[3] 的原始BPE 定义要求加入词尾token。训练字节级BPE 时，我们不添加词尾token，因为所有字节，
+包括空格和标点，都已包含在词表中。由于空格和标点被显式表示，学到的BPE 合并会自然反映这些词边界。
+8
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+第二轮最常见的是(e, st)，计数为9，合并后为：
+{(l,o,w): 5, (l,o,w,e,r): 2, (w,i,d,est): 3, (n,e,w,est): 6}
+继续下去，最终得到的合并序列为：
+['s t', 'e st', 'o w', 'l ow', 'w est', 'n e', 'ne west', 'w i', 'wi d', 'wid est',
+'low e', 'lowe r']
+,→
+若只进行6 次合并，则使用
+['s t', 'e st', 'o w', 'l ow', 'w est', 'n e']
+词表条目为：
+[<|endoftext|>, [...256 BYTE CHARS], st, est, ow, low, west, ne]
+这里[...256 BYTE CHARS] 表示全部256 个字节。使用该词表和合并列表，单词newest 会被
+分为[ne, west]。
+〔原文第8 页〕
+2.5
+BPE 分词器训练实验
+现在在TinyStories 数据集上训练字节级BPE 分词器。第1 节给出了数据集位置和下载说明。开始前，
+建议先查看数据集，了解其内容。
+并行预分词
+你会发现，预分词是主要瓶颈之一。可以使用内置multiprocessing 库进行并行化。具体建议是：将
+语料划分为块，同时确保每个块的边界位于特殊token 的起始位置。允许原样使用下列链接中的起
+始代码来确定块边界，再将工作分配给各个进程：
+https://github.com/stanford-cs336/assignment1-basics/blob/main/cs336_basics/pretokeni
+zation_example.py
+这种分块始终有效，因为我们绝不希望跨文档边界合并。本作业中可以始终按这种方式切分，不必
+考虑超大语料不含<|endoftext|> 的边界情况。
+预分词前移除特殊token
+用正则表达式运行预分词（re.finditer）之前，应从语料中移除所有特殊token；若并行处理，则从
+每个块中移除。必须在特殊token 处切分，确保不能跨越它们分隔的文本进行合并。例如，若语料或
+块是[Doc 1]<|endoftext|>[Doc 2]，应在<|endoftext|> 处切开，分别对[Doc 1] 和[Doc 2] 预
+分词，从而禁止跨文档边界合并。换言之，特殊token 在训练时定义硬分段边界，但其本身不计入合
+并频次。可以用re.split，将"|".join(special_tokens) 作为分隔表达式；由于特殊token 中可能
+含有|，应谨慎使用re.escape。测试test_train_bpe_special_tokens 会检查这一点。
+优化合并步骤
+前面简化示例中的朴素BPE 训练较慢，因为每次合并都遍历所有字节对，寻找频率最高的一对。实
+9
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+际上，每次合并之后，只有与被合并对重叠的相邻对计数会改变。因此，可以为所有对的计数建立
+索引，并增量更新，而不是重新逐对遍历、统计频次。这种缓存方法可以显著提速。不过需要注意，
+BPE 训练中的合并部分不能在Python 中并行化。
+低资源提示：性能分析
+使用cProfile 或py-spy 等性能分析工具，识别实现中的瓶颈，并集中优化这些部分。
+低资源提示：缩小规模
+不要一开始就在完整TinyStories 上训练分词器。建议先使用较小子集，也就是“调试数据集”。
+例如，可以先在TinyStories 验证集上训练，它有2.2 万篇文档，而完整训练集有212 万篇。这
+体现了一种通用策略：尽可能缩小数据集、模型等的规模，加快开发。
+调试数据集大小和超参数配置需要仔细权衡：既要足够大，使其与完整配置具有相同的瓶颈，
+让优化可以推广；又不能大到每次运行都耗时过久。
+〔原文第9 页〕
+题目（train_bpe）：BPE 分词器训练（15 分）
+提交内容：编写一个函数，接收输入文本文件路径并训练字节级BPE 分词器。该函数至少应支
+持以下输入参数。
+输入
+• input_path: str：包含BPE 分词器训练数据的文本文件路径。
+• vocab_size: int：正整数，规定最终词表的最大大小，包括初始字节词表、合并产生的词
+条和所有特殊token。
+• special_tokens: list[str]：需要加入词表的字符串列表。训练期间，将它们视为阻止
+跨越其范围进行合并的硬边界，但不将其计入合并统计。
+训练函数应返回得到的词表和合并列表。
+输出
+• vocab: dict[int, bytes]：分词器词表，将int（词表中的token ID）映射到bytes（token
+的字节）。
+• merges: list[tuple[bytes, bytes]]：训练产生的BPE 合并列表。每项是两个bytes 构
+成的元组(<token1>, <token2>)，表示<token1> 与<token2> 合并。列表应按合并产生的
+先后顺序排列。
+先实现测试适配器adapters.run_train_bpe，再运行：
+uv run pytest tests/test_train_bpe.py
+你的实现应通过全部测试。你也可以选做：用C++（可考虑cppyy 或nanobind）或Rust（使
+用PyO3）等系统编程语言实现训练中的关键部分，但这可能需要投入很多时间。如果这样做，
+请注意哪些操作需要复制数据、哪些可以直接读取Python 内存；应提供构建说明，或确保仅依
+赖pyproject.toml 就能构建。还要注意，大多数正则引擎不能良好支持GPT-2 的正则表达式，
+而支持它的引擎大多也太慢。我们已验证Oniguruma 支持负向前瞻且速度尚可，但Python 的
+regex 包甚至可能更快。
+10
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+题目（train_bpe_tinystories）：在TinyStories 上训练BPE（2 分）
+(a) 在TinyStories 上训练字节级BPE 分词器，最大词表大小设为10,000。确保将TinyStories 的
+特殊token <|endoftext|> 加入词表。将最终词表和合并列表序列化到磁盘，便于进一步
+检查。训练耗费了多少时间和内存？词表中最长的token 是什么？它是否合理？
+资源要求：≤30 分钟（不使用GPU），≤30 GB RAM。
+提示：预分词时使用multiprocessing，并利用以下两点，应能将BPE 训练时间降到2 分
+钟以内：
+(a) 数据文件中的<|endoftext|> 用于分隔文档。
+(b) 应用BPE 合并前，先单独处理<|endoftext|> 这个特殊情况。
+提交内容：一至两句话。
+(b) 对代码进行性能分析。分词器训练过程的哪一部分最耗时？
+提交内容：一至两句话。
+〔原文第10 页〕
+接下来尝试在OpenWebText 上训练字节级BPE 分词器。同样建议先查看数据，理解其中的内容。
+题目（train_bpe_expts_owt）：在OpenWebText 上训练BPE（2 分）
+(a) 在OpenWebText 上训练字节级BPE 分词器，最大词表大小设为32,000。将词表和合并列
+表序列化到磁盘，便于检查。词表中最长的token 是什么？它是否合理？
+资源要求：≤12 小时（不使用GPU），≤100 GB RAM。
+提交内容：一至两句话。
+(b) 比较在TinyStories 和OpenWebText 上训练得到的分词器，说明其异同。
+提交内容：一至两句话。
+2.6
+BPE 分词器：编码与解码
+前一部分实现了在输入文本上训练BPE 的函数，得到词表和BPE 合并列表。现在要实现一个分词
+器：加载给定的词表和合并列表，并利用它们在文本与token ID 之间进行编码和解码。
+2.6.1
+编码文本
+BPE 文本编码与训练词表的过程相对应，主要有以下步骤。
+步骤1：预分词。与训练时一样，先对序列预分词，并将每个pre-token 表示为UTF-8 字节序列。随
+后在每个pre-token 内将字节合并成词表条目；各pre-token 独立处理，不能跨边界合并。
+步骤2：应用合并。按训练时产生的顺序，将词表条目的合并规则应用到各pre-token。
+示例（bpe_encoding）：BPE 编码示例
+假设输入字符串为'the cat ate'，词表和合并列表分别为：
+{0: b' ', 1: b'a', 2: b'c', 3: b'e', 4: b'h', 5: b't', 6: b'th', 7: b' c', 8: b' a',
+9: b'the', 10: b' at'}
+,→
+[(b't', b'h'), (b' ', b'c'), (b' ', b'a'), (b'th', b'e'), (b' a', b't')]
+预分词器先将字符串切成['the', ' cat', ' ate']，然后分别应用BPE 合并。
+11
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+第一个pre-token 'the' 初始表示为[b't', b'h', b'e']。列表中第一个可应用的规则是
+(b't', b'h')，合并后变成[b'th', b'e']。回到合并列表，找到下一个可应用规则(b'th',
+b'e')，得到[b'the']。再次检查列表，已经没有可应用规则，因为整个pre-token 已合为一个
+token，至此合并结束。对应整数序列为[9]。
+对剩余pre-token 重复此过程：' cat' 合并后是[b' c', b'a', b't']，对应[7, 1, 5]；最
+后的' ate' 合并后是[b' at', b'e']，对应[10, 3]。因此，完整编码结果为[9, 7, 1, 5,
+10, 3]。
+〔原文第11 页〕
+特殊token
+编码文本时，分词器应正确处理用户定义的特殊token；这些token 在构造分词器时提供。
+内存方面的考虑
+假设要分词的文本文件大到无法放入内存。为了高效处理这个大文件或其他数据流，需要将其拆成
+大小可控的块并依次处理，使内存复杂度保持常数，而不是随文本大小线性增长。分块时必须确保
+token 不跨越块边界，否则得到的分词结果会与将整个序列载入内存后一次性分词的朴素方法不同。
+2.6.2
+解码文本
+将整数token ID 序列解码为原始文本时，只需查询每个ID 对应的词表条目（字节序列），把它们拼
+接起来，再将字节解码为Unicode 字符串。注意，不能保证输入ID 总能对应有效的Unicode 字符串，
+因为用户可以输入任意整数ID 序列。如果结果不是有效的Unicode 字符串，应将格式错误的字节替
+换为官方Unicode 替换字符U+FFFD。3 bytes.decode 的errors 参数控制Unicode 解码错误的处理
+方式；设置errors='replace' 会自动用替换标记代替无效数据。
+题目（tokenizer）：实现分词器（15 分）
+提交内容：实现Tokenizer 类。给定词表和合并列表，它应能将文本编码成整数ID，也能将整
+数ID 解码成文本。还应支持用户提供的特殊token：若尚不在词表中，就将其添加进去。建议
+接口如下。
+def __init__(self, vocab, merges, special_tokens=None)
+使用给定词表、合并列表以及可选的特殊token 列表构造分词器，接收：
+vocab: dict[int, bytes]
+merges: list[tuple[bytes, bytes]]
+special_tokens: list[str] | None = None
+def from_files(cls, vocab_filepath, merges_filepath, special_tokens=None)
+类方法：从已序列化的词表和合并列表，以及可选的特殊token 列表，构造并返回Tokenizer。
+文件格式应与自己的BPE 训练代码输出格式相同。还应接收以下参数：
+3关于Unicode 替换字符，参见https://en.wikipedia.org/wiki/Specials_(Unicode_block)#Replacement_charact
+er。
+12
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+vocab_filepath: str
+merges_filepath: str
+special_tokens: list[str] | None = None
+def encode(self, text: str) -> list[int]
+将输入文本编码为token ID 序列。
+def encode_iterable(self, iterable: Iterable[str]) -> Iterator[int]
+给定字符串可迭代对象，例如Python 文件句柄，返回一个惰性产出token ID 的生成器。这是对
+无法直接载入内存的大文件进行内存高效分词所必需的功能。
+def decode(self, ids: list[int]) -> str
+将token ID 序列解码为文本。
+先实现测试适配器adapters.get_tokenizer，再运行以下命令；实现应通过全部测试：
+uv run pytest tests/test_tokenizer.py
+〔原文第12–13 页〕
+2.7
+实验
+题目（tokenizer_experiments）：分词器实验（4 分）
+(a) 从TinyStories 和OpenWebText 各抽取10 篇文档。分别使用此前在这两个数据集上训练的
+分词器（词表大小分别为10K 和32K），将抽样文档编码为整数ID。每个分词器的压缩率
+是多少，以字节/token 计？
+提交内容：一至两句话。
+(b) 如果用TinyStories 分词器处理OpenWebText 样本，会发生什么？比较压缩率，和/或定性
+描述现象。
+提交内容：一至两句话。
+(c) 估计分词器吞吐量，例如字节/秒。对Pile 数据集（825 GB 文本）分词需要多长时间？
+提交内容：一至两句话。
+(d) 用TinyStories 和OpenWebText 分词器分别编码各自的训练集和开发集，得到整数token ID
+序列。之后会用它们训练语言模型。建议将token ID 序列化为uint16 类型的NumPy 数组。
+为什么uint16 是合适的选择？
+提交内容：一至两句话。
+3
+Transformer 语言模型架构
+〔原文第13 页〕
+语言模型接收形状为(batch_size, sequence_length)、包含整数token ID 的torch.Tensor，并返
+13
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+回形状为(batch_size, sequence_length, vocab_size) 的归一化概率分布：对输入中的每个token
+位置，预测它后面的下一个词。
+训练时，我们使用实际的下一个token 与预测分布之间的交叉熵损失。生成时，我们取最后一个时间
+步的分布，选择概率最高的token 或从中采样，将它追加到输入序列，再重复这一过程。
+本节将从零构建Transformer 语言模型。我们先介绍整体结构，再逐一说明各个组成部分。
+3.1
+Transformer 语言模型
+Transformer 语言模型首先用token 嵌入将整数ID 转换为稠密向量，再经过num_layers 个Transformer
+块，最后通过一个可学习的线性投影，产生预测下一个token 的logits。最后的投影也称为输出嵌入
+或语言模型头（LM head）。整体结构见图1。
+输入token ID
+Token 嵌入
+Transformer 块
+...
+Transformer 块
+归一化
+线性层（输出嵌入）
+Softmax
+输出概率
+num_layers 个块
+图1: Transformer 语言模型架构。
+输入张量
+(batch_size, seq_len, d_model)
+归一化
+因果多头自注意力
+（带RoPE）
++
+归一化
+逐位置前馈网络
++
+输出张量
+(batch_size, seq_len, d_model)
+图2: 预归一化Transformer 块。加号表示残差相加。
+〔原文第14 页〕
+Token 嵌入
+语言模型的第一步是把一批token ID 转换成包含token 身份信息的向量表示，即图1 中的红色
+块。嵌入层把形状为(batch_size, sequence_length) 的整数张量转换为形状为(batch_size,
+sequence_length, d_model) 的向量张量。
+预归一化Transformer 块
+嵌入之后，激活值经过一系列结构相同的层。Transformer 通常包含num_layers 个这样的层，也称为
+块。每个块的输入和输出形状都是(batch_size, sequence_length, d_model)。每个块通过自注意
+力在序列位置之间聚合信息，再通过逐位置的前馈网络进行非线性变换。最后一个块的激活值随后
+被转换成词表上的分布。
+14
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+我们使用第3.4 节介绍的预归一化Transformer 块。这种结构要求在最后一个块之后额外进行一次层
+归一化，以调整输出尺度。随后，一个可学习的线性变换将其转换为下一个token 的logits（参见A.
+Radford 等人[7] 的式2）。
+3.2
+说明：批处理、Einsum 与高效计算
+在Transformer 中，同一种计算会被应用于许多类似批次的输入。例如：
+• 批次中的元素：对每个批次元素执行相同的Transformer 前向计算。
+• 序列长度：RMSNorm 和前馈网络等“逐位置”运算，对序列的每个位置执行相同计算。
+• 注意力头：多头注意力中的注意力运算，会沿头维度进行批处理。
+我们需要一种既方便、又能充分利用GPU，而且容易阅读和理解的方式来执行这些运算。
+PyTorch 的许多运算原生支持位于前面的批次维度和广播。例如，若D 的形状为(batch_size,
+sequence_length, d_model)，A 的形状为(d_model, d_model)，那么D @ A 会高效地执行批量矩
+阵乘法。因此，我们可以让函数支持额外的批次维度，并约定这些维度放在最前面。不过，若实现
+中充斥view、reshape 和transpose，代码就可能难以阅读。
+〔原文第15 页〕
+更方便的选择是使用torch.einsum 中的爱因斯坦求和记法，或者使用与框架无关的einops、einx
+库。其中两个关键运算是：einsum，可以沿输入张量的任意维度做张量缩并；rearrange，可以对任
+意维度进行重排、合并和拆分。机器学习中的几乎所有运算，都可以看作维度变换、张量缩并以及
+偶尔出现的非线性函数（通常逐元素作用）的组合。因此，使用einsum 记法可以使大量代码更易读、
+更灵活。
+我们强烈建议在本课程中学习并使用einsum 记法。没有接触过这种记法的同学可以从einops 文档开
+始；已经熟悉einops 的同学可以学习更通用的einx。4我们提供的环境已经安装了这两个包。
+下面给出几个einsum 记法的使用示例。这些示例是einops 文档的补充，请先阅读文档。
+示例（einstein_example1）：使用einops.einsum 进行批量矩阵乘法
+import torch
+from einops import rearrange, einsum
+## 基本实现
+Y = D @ A.T
+# 很难看出输入、输出的形状及其含义。
+# D 和A 可以是什么形状？其中是否有意料之外的行为？
+## Einsum 自带说明，并且更稳健
+#
+D
+A
+->
+Y
+Y = einsum(D, A, "batch sequence d_in, d_out d_in -> batch sequence d_out")
+## 或者使用批处理版本：D 可以有任意前导维度，但A 的维度受到约束。
+Y = einsum(D, A, "... d_in, d_out d_in -> ... d_out")
+4einops 得到了广泛支持，而einx 尚未经过同样充分的实际检验。若遇到einx 的限制或错误，可以改用einops 配合一
+些普通PyTorch 操作。
+15
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+示例（einstein_example2）：使用einops.rearrange 进行广播运算
+我们有一批图像，希望按照缩放因子，为每张图像生成10 个调暗版本：
+images = torch.randn(64, 128, 128, 3)
+# (批次, 高, 宽, 通道)
+dim_by = torch.linspace(start=0.0, end=1.0, steps=10)
+## 改变形状，然后相乘
+dim_value = rearrange(dim_by,
+"dim_value
+-> 1 dim_value 1 1 1")
+images_rearr = rearrange(images, "b height width channel -> b 1 height width
+channel")
+,→
+dimmed_images = images_rearr * dim_value
+## 或者一次完成：
+dimmed_images = einsum(
+images, dim_by,
+"batch height width channel, dim_value -> batch dim_value height width channel"
+)
+〔原文第16 页〕
+示例（einstein_example3）：使用einops.rearrange 混合像素
+假设一批图像用形状为(batch, height, width, channel) 的张量表示。我们希望对每张图
+像的全部像素施加线性变换，但各通道之间独立。该线性变换由形状为(height * width,
+height * width) 的矩阵B 表示。
+channels_last = torch.randn(64, 32, 32, 3)
+# (批次, 高, 宽, 通道)
+B = torch.randn(32*32, 32*32)
+## 重排图像张量，以便混合全部像素
+channels_last_flat = channels_last.view(
+-1, channels_last.size(1) * channels_last.size(2), channels_last.size(3)
+)
+channels_first_flat = channels_last_flat.transpose(1, 2)
+channels_first_flat_transformed = channels_first_flat @ B.T
+channels_last_flat_transformed = channels_first_flat_transformed.transpose(1, 2)
+channels_last_transformed = channels_last_flat_transformed.view(*channels_last.shape)
+改用einops：
+height = width = 32
+## 用rearrange 代替繁琐的torch view + transpose
+channels_first = rearrange(
+channels_last,
+"batch height width channel -> batch channel (height width)"
+)
+channels_first_transformed = einsum(
+channels_first, B,
+"batch channel pixel_in, pixel_out pixel_in -> batch channel pixel_out"
+)
+channels_last_transformed = rearrange(
+channels_first_transformed,
+16
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+"batch channel (height width) -> batch height width channel",
+height=height, width=width
+)
+还可以更进一步：使用einx.dot（einx 中对应einops.einsum 的操作）一次完成：
+height = width = 32
+channels_last_transformed = einx.dot(
+"batch row_in col_in channel, (row_out col_out) (row_in col_in)"
+"-> batch row_out col_out channel",
+channels_last, B,
+col_in=width, col_out=width
+)
+第一种实现可以在前后加注释，说明输入和输出形状，以改善可读性，但这种做法繁琐而且容
+易出错。使用einsum 记法，文档就是实现！
+Einsum 记法能处理任意输入批次维度，另一个重要优点是它自带说明：代码中输入和输出张量的相
+关形状更清楚。
+〔原文第17 页〕
+你还可以使用jaxtyping 为张量添加形状类型标注；尽管名字里有JAX，它并不只适用于JAX。
+我们将在作业2 中讨论性能问题。不过，einsum 记法在几乎所有情况下都比替代写法更好。
+3.2.1
+数学记法与内存排列
+机器学习论文经常采用行向量记法，这与NumPy/PyTorch 的行优先内存排列方式相吻合。例如，线
+性变换可以写为
+y = xW T,
+W ∈Rdout×din,
+x ∈R1×din.
+(1)
+要进行批处理，只需把x 替换为X ∈Rbatch×din，即把批次维度放在最外面。
+更常见的数学记法采用列向量：
+y = Wx,
+W ∈Rdout×din,
+x ∈Rdin.
+(2)
+在这种记法中，批处理输入为e
+X ∈Rdin×batch，批次维度位于最后。本作业主要使用列向量数学记
+法，而PyTorch 使用行优先排列，所以使用普通矩阵乘法实现时，需要像式(1) 那样转置权重矩阵。
+einsum 可以通过维度标签处理这一点，从而避免这种混淆。MATLAB、Julia 和Fortran 使用列优先
+排列，把批次放在最后很自然；Python/C 的标准排列方式则是行优先。
+3.3
+基本构件：线性层与嵌入层
+3.3.1
+参数初始化
+有效训练神经网络通常需要谨慎初始化模型参数：不恰当的初始化可能导致梯度消失或爆炸等不良
+行为。预归一化Transformer 对初始化格外稳健，但初始化仍可能显著影响训练速度和收敛。由于本
+作业已经很长，细节留待作业3 讨论；这里先给出一组近似初始化设置，应适用于大多数情况：
+• 线性层权重：N(µ = 0, σ2 = 2/(din + dout))，截断到[−3σ, 3σ]。
+17
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+• 嵌入层权重：N(0, 1)，截断到[−3, 3]。
+• RMSNorm：初始化为全1。
+应使用torch.nn.init.trunc_normal_ 初始化截断正态分布的权重。
+3.3.2
+线性模块
+线性层是神经网络最基本的构件之一。我们将其实现为nn.Module 的子类，执行
+y = Wx.
+(3)
+按照现代语言模型的常见做法，我们不使用偏置项。
+〔原文第18 页〕
+题目（linear）：实现线性模块（1 分）
+提交内容：实现一个继承torch.nn.Module 的Linear 类，执行线性变换。实现应遵循PyTorch
+内置nn.Linear 的接口，但不包含偏置参数或bias 实参。建议采用以下接口：
+def __init__(self, in_features, out_features, device=None, dtype=None)
+def forward(self, x: torch.Tensor) -> torch.Tensor
+• in_features: int：输入的最后一个维度的大小。
+• out_features: int：输出的最后一个维度的大小。
+• device: torch.device | None = None：存储参数的设备。
+• dtype: torch.dtype | None = None：参数的数据类型。
+__init__ 构造线性变换模块；forward 对输入应用线性变换。请确保继承nn.Module、调用
+父类构造函数，并将权重矩阵W（不是W T）存为nn.Parameter。不要使用nn.Linear 或
+nn.functional.linear。按上文设置，使用torch.nn.init.trunc_normal_ 初始化权重。
+实现适配器adapters.run_linear。适配器需要将给定权重加载到你的模块中，可以使用
+Module.load_state_dict。运行uv run pytest -k test_linear 测试实现。
+3.3.3
+嵌入模块
+嵌入层把整数token ID 转换为d_model 维向量。你需要自行实现，不能使用nn.Embedding。基本操作
+是用形状为(batch_size, sequence_length) 的LongTensor，索引形状为(vocab_size, d_model)
+的权重矩阵。
+题目（embedding）：实现嵌入模块（1 分）
+提交内容：实现一个继承torch.nn.Module 的Embedding 类，执行嵌入查询。实现应遵循PyTorch
+内置nn.Embedding 的接口。建议接口如下：
+def __init__(self, num_embeddings, embedding_dim, device=None, dtype=None)
+def forward(self, token_ids: torch.Tensor) -> torch.Tensor
+• num_embeddings: int：词表大小。
+• embedding_dim: int：嵌入维度，即d_model。
+• device: torch.device | None = None：存储参数的设备。
+18
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+• dtype: torch.dtype | None = None：参数的数据类型。
+〔原文第19 页〕
+__init__ 构造嵌入模块。请确保继承nn.Module、调用父类构造函数，并将嵌入矩阵初
+始化为nn.Parameter，以d_model 作为最后一个维度。forward 查询给定token ID 的
+嵌入向量。不能使用nn.Embedding 或nn.functional.embedding；同样按上文设置，使用
+torch.nn.init.trunc_normal_ 初始化权重。
+实现适配器adapters.run_embedding，运行uv run pytest -k test_embedding 测试实现。
+3.4
+预归一化Transformer 块
+每个Transformer 块包含两个子层：多头自注意力，以及逐位置的前馈网络（A. Vaswani 等人[8]，第
+3.1 节）。原始Transformer 使用后归一化：先将子层输出与残差相加，再做层归一化。我们采用预归
+一化，在子层输入上做归一化，并在最后一个Transformer 块之后再增加一次归一化。这有助于提高
+训练稳定性[T. Q. Nguyen 等人，2019；R. Xiong 等人，2020]。结构如图2 所示。每个子层的输出都
+会加到其输入上，形成残差连接（A. Vaswani 等人[8]，第5.4 节）。
+预归一化形成一条从嵌入到最终输出、不会被层归一化打断的残差通路，有助于梯度传播。这已成
+为GPT-3、LLaMA 和PaLM 等模型的标准做法。下面逐一实现其组成部分。
+3.4.1
+均方根层归一化（RMSNorm）
+原始Transformer 使用层归一化[J. L. Ba 等人，2016]。我们遵循H. Touvron 等人[12]，采用B. Zhang
+等人[13] 的均方根层归一化（其式4）。对激活向量a ∈Rdmodel：
+RMSNorm(ai) =
+ai
+RMS(a)gi,
+RMS(a) =
+v
+u
+u
+t
+1
+dmodel
+dmodel
+X
+i=1
+a2
+i + ϵ.
+(4)
+其中gi 是可学习的增益参数，共有d_model 个；ϵ 是用于数值稳定的小常数，通常为10−5。
+〔原文第20 页〕
+计算平方前，应将输入上转换到float32，避免溢出；计算结束后再转换回原来的数据类型。例如：
+in_dtype = x.dtype
+x = x.to(torch.float32)
+# 在这里执行RMSNorm
+...
+result = ...
+# 返回结果时使用原始数据类型
+return result.to(in_dtype)
+题目（rmsnorm）：均方根层归一化（1 分）
+提交内容：将RMSNorm 实现为torch.nn.Module。建议接口如下：
+def __init__(self, d_model: int, eps: float = 1e-5, device=None, dtype=None)
+def forward(self, x: torch.Tensor) -> torch.Tensor
+19
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+构造函数应接受：
+• d_model: int：模型的隐藏维度。
+• eps: float = 1e-5：用于数值稳定的ϵ。
+• device: torch.device | None = None：存储参数的设备。
+• dtype: torch.dtype | None = None：参数的数据类型。
+forward 接收形状为(batch_size, sequence_length, d_model) 的张量，返回相同形状的张
+量。请先上转换到float32 再归一化，最后转换回输入的数据类型。
+实现adapters.run_rmsnorm，运行uv run pytest -k test_rmsnorm 测试。
+〔原文第21 页〕
+3.4.2
+逐位置前馈网络
+−4
+−2
+0
+2
+4
+−4
+−2
+0
+2
+4
+x
+SiLU(x)
+SiLU
+恒等函数
+ReLU
+图3: SiLU（又称Swish）与ReLU 的比较。
+在原始Transformer 论文（A. Vaswani 等人[8]，第3.3 节）中，前馈网络由两个线性变换和中间的
+ReLU 激活函数组成。中间前馈层的维度通常是输入维度的4 倍。ReLU 定义为max(0, x)。
+现代语言模型通常做了两处改变：换用不同的激活函数，并加入门控机制。Llama 3 [A. Grattafiori 等
+人，2024] 和Qwen 2.5 [A. Yang 等人，2024] 使用SwiGLU，它结合了SiLU（又称Swish）激活函数
+和门控线性单元（GLU）。我们也遵循PaLM [A. Chowdhery 等人，2022] 和LLaMA [H. Touvron 等人，
+2023]，不使用偏置项。
+SiLU（sigmoid linear unit，Sigmoid 线性单元）[D. Hendrycks 等人，2016；S. Elfwing 等人，2017] 定
+义为
+SiLU(x) = xσ(x) =
+x
+1 + e−x .
+(5)
+如图3 所示，它与ReLU 相似，但在0 附近平滑。
+Y. N. Dauphin 等人[19] 最初提出的GLU 为
+GLU(x, W1, W2) = σ(W1x) ⊙W2x,
+(6)
+其中⊙表示逐元素乘法。其思路是在保持非线性能力的同时，为梯度提供一条线性通路，以减轻梯
+度消失。
+20
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+〔原文第22 页〕
+本作业采用的SwiGLU 前馈网络为
+FFN(x) = SwiGLU(x, W1, W2, W3) = W2
+ SiLU(W1x) ⊙W3x
+
+.
+(7)
+其中x ∈Rdmodel，W1, W3 ∈Rdff×dmodel，W2 ∈Rdmodel×dff，dff = 8
+3dmodel。为提高计算效率，将dff 取为
+附近的64 的倍数。
+N. Shazeer [20] 首先提出将SiLU/Swish 与GLU 结合，并通过语言建模实验发现，SwiGLU 优于ReLU
+和没有门控的SiLU 等基线。作业稍后会请你比较SwiGLU 与SiLU。虽然前面提到了一些解释这些
+组件的直觉理由，相关论文也提供了更多支持证据，但仍应保持实证视角。Shazeer 论文中有一句如
+今很有名的话：
+我们无法解释为什么这些架构似乎有效；我们把它们的成功，如同其他一切一样，归因
+于神的恩惠。
+题目（positionwise_feedforward）：实现逐位置前馈网络（2 分）
+提交内容：实现SwiGLU 前馈网络，包含SiLU 激活和门控线性单元。可以使用torch.sigmoid
+计算Sigmoid，以确保数值稳定。令dff 约为8
+3dmodel，并取为64 的倍数。
+实现adapters.run_swiglu，运行uv run pytest -k test_swiglu 测试。
+3.4.3
+相对位置嵌入
+我们使用旋转位置嵌入（RoPE）[J. Su 等人，2021]。设位置i 的查询向量为q(i) = Wqx(i) ∈Rd。RoPE
+对它施加与位置有关的旋转：
+q′(i) = Riq(i) = RiWqx(i).
+将相邻的两个分量q(i)
+2k−1:2k 组成一对，旋转角度为
+θi,k =
+i
+Θ(2k−2)/d ,
+k = 1, . . . , d/2,
+其中Θ 是一个常数。每对分量的旋转矩阵为
+Ri
+k =
+"
+cos θi,k
+−sin θi,k
+sin θi,k
+cos θi,k
+#
+.
+(8)
+〔原文第23 页〕
+完整的旋转矩阵是一个分块对角矩阵：
+Ri =
+
+
+Ri
+1
+0
+0
+· · ·
+0
+0
+Ri
+2
+0
+· · ·
+0
+0
+0
+Ri
+3
+· · ·
+0
+...
+...
+...
+...
+...
+0
+0
+0
+· · ·
+Ri
+d/2
+
+
+,
+(9)
+其中每个0 都表示一个2 × 2 的零矩阵。为提高效率，实际实现时不应显式构造整个矩阵。
+由于我们只关心同一序列中token 之间的相对旋转，因此计算出的cos(θi,k) 和sin(θi,k) 可以跨层、跨
+批次复用。如需优化，可以让各层引用同一个RoPE 模块，在初始化时创建预计算的二维正弦和余
+21
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+弦缓冲区，使用self.register_buffer(persistent=False) 而不是nn.Parameter，因为这些固定
+的正弦、余弦值不需要学习。
+对位置j 的键向量k(j)，同样施加旋转Rj。RoPE 本身没有可学习参数。
+题目（rope）：实现旋转位置嵌入（2 分）
+提交内容：实现RotaryPositionalEmbedding 类，其建议接口为：
+def __init__(self, theta: float, d_k: int, max_seq_len: int, device=None)
+def forward(self, x: torch.Tensor, token_positions: torch.Tensor) -> torch.Tensor
+• theta: float：上述RoPE 的Θ。
+• d_k: int：查询和键向量的维度。
+• max_seq_len: int：支持的最大序列长度。
+• device: torch.device | None = None：存储缓冲区的设备。
+forward 接受形状为(..., seq_len, d_k) 的输入x，以及形状为(..., seq_len)、指定各
+token 位置的token_positions，并返回形状相同的张量。应支持任意批次维度。你可以使用
+token_positions 索引预先计算的正弦和余弦值。
+实现adapters.run_rope，运行uv run pytest -k test_rope 测试。
+3.4.4
+缩放点积注意力
+我们将实现A. Vaswani 等人[8] 第3.2.1 节的缩放点积注意力。作为准备，注意力运算需要使用soft-
+max，将未归一化的分数向量转换成归一化分布。对向量v ∈Rn，它定义为
+softmax(v)i =
+exp(vi)
+Pn
+j=1 exp(vj).
+(10)
+〔原文第24 页〕
+较大的输入经过指数运算可能变成无穷大，随后产生inf/inf，即NaN。Softmax 对所有输入同时加减
+同一个常数不敏感，因此可以先减去最大值，以提高数值稳定性。
+题目（softmax）：实现softmax（1 分）
+提交内容：编写一个函数，接受张量以及维度i，沿第i 维应用softmax，返回相同形状、沿该
+维度归一化的张量。计算前减去最大值，以保证数值稳定性。
+实现adapters.run_softmax，运行uv run pytest -k test_softmax_matches_pytorch 测试。
+缩放点积注意力定义为
+Attention(Q, K, V ) = softmax
+QKT
+√dk
+
+V,
+(11)
+其中Q ∈Rn×dk、K ∈Rm×dk、V ∈Rm×dv 分别是查询、键和值。注意：它们是注意力函数的输入，
+不是参数。
+我们还需要支持布尔掩码M ∈{True, False}n×m。第i 行指定第i 个查询允许关注哪些键：True 表
+示允许关注，False 表示屏蔽。例如，[[True, True, False]] 表示查询只关注前两个键。相比对不
+同子序列分别计算注意力，更高效的做法是在softmax 之前，把屏蔽位置的分数加上−∞。
+22
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+题目（scaled_dot_product_attention）：实现缩放点积注意力（5 分）
+提交内容：实现缩放点积注意力函数。查询和键的形状为(batch_size, ..., seq_len, d_k)，
+值的形状为(batch_size, ..., seq_len, d_v)，输出形状为(batch_size, ..., seq_len,
+d_v)。应支持任意额外批次维度。
+函数还应接受可选的布尔掩码，形状为(seq_len, seq_len)。True 位置参与注意力，其概率
+之和为1；False 位置的注意力概率为0。
+实现测试适配器
+adapters.run_scaled_dot_product_attention。uv run pytest -k
+test_scaled_dot_product_attention
+用三阶输入张量测试实现，uv run pytest -k
+test_4d_scaled_dot_product_attention 则用四阶输入张量测试实现。
+〔原文第25 页〕
+3.4.5
+因果多头自注意力
+我们将实现A. Vaswani 等人[8] 第3.2.2 节描述的多头自注意力。回顾其数学定义，多头注意力将多
+个注意力头的输出拼接起来：
+MultiHead(Q, K, V ) = Concat(head1, . . . , headh),
+(12)
+headi = Attention(Qi, Ki, Vi).
+(13)
+这里Qi, Ki, Vi 是沿嵌入维度切出的第i 份，大小分别为dk, dk, dv，其中i = 1, . . . , h。Attention 是
+第3.4.4 节定义的缩放点积注意力。在此基础上，可以构成多头自注意力：
+MultiHeadSelfAttention(x) = WO MultiHead(WQx, WKx, WV x).
+(14)
+其中WQ, WK ∈Rhdk×dmodel、WV ∈Rhdv×dmodel、WO ∈Rdmodel×hdv。我们沿投影输出的维度拆分注意
+力头，因此只需三次矩阵乘法就能计算所有头的Q, K, V 。5
+因果掩码
+对序列t1, . . . , tn，预测位置i 的下一个token 时不能使用i + 1, . . . , n 的信息：推理时这些信息尚不
+可用，训练时使用它们则会泄漏标签。一个朴素做法是对n 个前缀分别计算注意力，但这需要执行
+n 次。使用因果掩码即可一次完成：仅允许位置i 关注j ≤i 的位置。可以用torch.triu 或广播后
+的索引比较构造掩码，再传给之前实现的注意力函数。
+加入RoPE
+RoPE 只应用于查询和键，不应用于值。把头维度视为批次维度，在每个头上独立应用同样的旋转。
+题目（multihead_self_attention）：实现因果多头自注意力（5 分）
+提交内容：将因果多头自注意力实现为torch.nn.Module。实现至少应接受以下参数：
+• d_model: int：Transformer 块输入的维度。
+• num_heads: int：多头自注意力的头数。
+遵循A. Vaswani 等人[8]，令dk = dv = dmodel/h。
+实现
+adapters.run_multihead_self_attention，运行
+uv run pytest -k
+test_multihead_self_attention 测试。
+〔原文第26 页〕
+5进一步的挑战：可以把三组投影权重合并成一个矩阵，用一次矩阵乘法计算全部投影。
+23
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+3.5
+完整的Transformer 语言模型
+现在可以把组件组合成完整的Transformer 块。每个块有两个子层，每个子层依次进行归一化、多头
+注意力或前馈计算，以及残差相加。例如，第一个子层为
+y = x + MultiHeadSelfAttention(RMSNorm(x)).
+(15)
+题目（transformer_block）：实现Transformer 块（3 分）
+实现第3.4 节和图2 中的预归一化Transformer 块，至少接受以下参数：
+• d_model: int：Transformer 块输入的维度。
+• num_heads: int：多头自注意力的头数。
+• d_ff: int：逐位置前馈网络中间层的维度。
+实现适配器
+adapters.run_transformer_block，运行
+uv run pytest -k
+test_transformer_block。提交能通过测试的代码。
+完整语言模型如图1 所示：输入先经过token 嵌入（第3.1 节“Token 嵌入”；原文引用编号为3.1.0.1），
+再经过num_layers 个Transformer 块，最后进行归一化，并通过线性的语言模型头输出未归一化的
+logits。
+题目（transformer_lm）：实现Transformer 语言模型（3 分）
+提交内容：将以上组件组合成完整的Transformer 语言模型。除Transformer 块所需的参数外，还
+应接受：
+• vocab_size: int：词表大小，用于确定token 嵌入矩阵的维度。
+• context_length: int：最大上下文长度，用于确定RoPE 正弦和余弦缓冲区的维度。
+• num_layers: int：Transformer 块的数量。
+实现adapters.run_transformer_lm，运行uv run pytest -k test_transformer_lm。提交能
+通过测试的模块。
+〔原文第27 页〕
+资源核算
+理解Transformer 各个部分如何消耗计算和内存很有帮助。下面进行基本的“FLOPs 核算”。Transformer
+的绝大部分FLOPs 来自矩阵乘法，因此核心方法很简单：
+1. 列出Transformer 前向传播中的所有矩阵乘法。
+2. 将每次矩阵乘法换算为所需的FLOPs。
+第二步会用到以下规则：给定A ∈Rm×n 和B ∈Rn×p，矩阵乘积AB 需要2mnp FLOPs。
+这是因为(AB)[i, j] = A[i, :] · B[:, j]。按这里采用的计数方式，该点积需要n 次加法和n 次乘法，即
+2n FLOPs。输出矩阵AB 有m × p 个元素，因此总FLOPs 为(2n)(mp) = 2mnp。解答下面的问题
+前，可以先逐一检查Transformer 块和完整语言模型的组件，列出全部矩阵乘法及其FLOPs 开销。
+题目（transformer_accounting）：Transformer 资源核算（5 分）
+(a) 考虑一个采用本作业架构、规模与
+GPT-2
+XL
+相同的模型：vocab_size=50,257，
+context_length=1,024，num_layers=48，d_model=1,600，num_heads=25，d_ff=4,288（最
+接近8
+3 × 1600 的64 的倍数）。模型有多少参数？若使用单精度浮点数，仅加载模型参数
+24
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+需要多少内存？
+提交内容：用一到两句话回答。
+(b) 列出该模型前向传播所需的矩阵乘法，并计算总
+FLOPs。假设序列长度等于
+context_length。
+提交内容：矩阵乘法列表及简要说明，以及总FLOPs。
+(c) 哪些部分需要的FLOPs 最多？
+提交内容：用一到两句话回答。
+(d) 对GPT-2 small（12 层、d_model=768、12 个头）、medium（24 层、d_model=1,024、16 个
+头）和large（36 层、d_model=1,280、20 个头）重复分析。随着模型规模变化，各组件的
+FLOPs 比例如何增减？
+提交内容：每种模型各组件的FLOPs 占比，以及一到两句解释。
+(e) 将GPT-2 XL 的上下文长度增加到16,384，前向传播FLOPs 和各组件的相对占比会如何变
+化？
+提交内容：用一到两句话回答。
+4
+训练Transformer 语言模型
+〔原文第28 页〕
+现在，我们已经有了数据预处理步骤（分词器）和模型（Transformer）。剩下的工作是构建支持训练
+的全部代码，包括：
+• 损失：定义交叉熵损失函数。
+• 优化器：定义AdamW 优化器，以最小化损失。
+• 训练循环：构建加载数据、保存检查点和管理训练的支持设施。
+4.1
+交叉熵损失
+回顾一下，Transformer 语言模型为长度为m + 1 的每个序列x，在i = 1, . . . , m 的位置定义条件概
+率分布pθ(xi+1 | x1:i)。给定由长度为m + 1 的序列组成的训练集D，标准交叉熵（负对数似然）损
+失定义为
+ℓ(θ; D) =
+1
+|D|m
+X
+x∈D
+m
+X
+i=1
+−log pθ(xi+1 | x1:i).
+(16)
+一次前向传播就可以同时计算所有位置的预测。
+设位置i 的模型输出logits 为oi ∈Rvocab_size，则
+pθ(xi+1 | x1:i) = softmax(oi)[xi+1] =
+exp(oi[xi+1])
+Pvocab_size
+a=1
+exp(oi[a])
+.
+(17)
+这里oi[k] 表示向量oi 中索引为k 的值。6交叉熵损失通常以logits 向量oi ∈Rvocab_size 和目标xi+1
+为输入来定义。7
+〔原文第29 页〕
+与softmax 一样，实现交叉熵损失时需要注意数值问题。
+6记号oi[k] 表示向量oi 中索引为k 的值。
+7这个损失是集中在xi+1 处的狄拉克delta 分布与预测的softmax 输出分布之间的交叉熵。
+25
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+题目（cross_entropy）：实现交叉熵（1 分）
+提交内容：编写一个计算交叉熵损失的函数，接收预测logits（oi）和目标（xi+1），计算
+ℓi = −log softmax(oi)[xi+1].
+函数应做到：
+• 减去最大的元素，以保证数值稳定。
+• 尽可能将log 与exp 抵消。
+• 支持任意额外批次维度，并返回整个批次上的平均值。与第3.2 节一样，假定类似批次的
+维度都位于词表大小维度之前。
+实现adapters.run_cross_entropy，运行uv run pytest -k test_cross_entropy 测试。
+困惑度
+交叉熵足以用于训练，但评估模型时，我们还希望报告困惑度（perplexity）。对一个长度为m、各位
+置交叉熵损失为ℓ1, . . . , ℓm 的序列：
+perplexity = exp
+ 
+1
+m
+m
+X
+i=1
+ℓi
+!
+.
+(18)
+4.2
+SGD 优化器
+现在已有损失函数，接下来考察优化器。最简单的基于梯度的优化器是随机梯度下降（SGD）。从随
+机初始化的参数θ0 开始，对每一步t = 0, . . . , T −1，执行更新：
+θt+1 ←θt −αt∇L(θt; Bt).
+(19)
+其中Bt 是从数据集D 中随机采样的一个批次，学习率αt 和批次大小|Bt| 是超参数。
+4.2.1
+在PyTorch 中实现SGD
+我们将通过继承PyTorch 的torch.optim.Optimizer 类实现优化器。其子类必须实现两个方法：
+def __init__(self, params, ...)
+初始化优化器。params 是待优化参数的集合；如果用户希望对模型的不同部分使用不同的超参数（例
+如学习率），它也可以是参数组。务必把params 传给基类的__init__，后者会保存这些参数，供step
+使用。根据优化器类型，还可以接收其他参数（学习率就是常见例子），并以字典形式传给基类构造
+函数，字典的键是你为这些参数选取的字符串名称。
+def step(self)
+对参数执行一次更新。在训练循环中，它会在反向传播后调用，所以能够读取最近一个批次的梯度。
+该方法应遍历每个参数张量p，根据p.grad（若存在）原地修改参数，即修改p.data。
+〔原文第30 页〕
+p.data 保存参数对应的张量，而p.grad 保存损失相对于该参数的梯度。
+PyTorch 优化器API 有一些细节，用例子更容易说明。为了让例子更有内容，我们实现一个略微变化
+的SGD：从初始学习率α 开始，随训练逐渐缩小步长：
+θt+1 = θt −
+α
+√t + 1∇L(θt; Bt).
+(20)
+26
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+下面展示如何将这个版本的SGD 实现为PyTorch 优化器：
+from collections.abc import Callable, Iterable
+from typing import Optional
+import torch
+import math
+class SGD(torch.optim.Optimizer):
+def __init__(self, params, lr=1e-3):
+if lr < 0:
+raise ValueError(f"Invalid learning rate: {lr}")
+defaults = {"lr": lr}
+super().__init__(params, defaults)
+def step(self, closure: Optional[Callable] = None):
+loss = None if closure is None else closure()
+for group in self.param_groups:
+lr = group["lr"]
+# 读取学习率。
+for p in group["params"]:
+if p.grad is None:
+continue
+state = self.state[p]
+# 读取p 对应的状态。
+t = state.get("t", 0)
+# 从状态中读取迭代次数；若不存在则为0。
+grad = p.grad.data
+# 读取损失相对于p 的梯度。
+p.data -= lr / math.sqrt(t + 1) * grad
+# 原地更新权重张量。
+state["t"] = t + 1
+# 增加迭代次数。
+return loss
+在__init__ 中，我们把参数和默认超参数传给基类构造函数（参数可能以组的形式传入，每组具有
+不同的超参数）。如果传入的只是一个torch.nn.Parameter 对象集合，基类构造函数会创建一个参
+数组，并为其设置默认超参数。随后在step 中，先遍历各参数组，再遍历组内的各个参数，应用式
+(20)。这里，我们把迭代次数作为各参数的状态保存：先读取它，用它进行梯度更新，然后更新该状
+态。
+API 规定用户可以传入可调用的closure，在优化器更新前重新计算损失。本作业采用的优化器不需
+要它，但我们仍然加入这一参数以符合API。
+可以通过下面这个最小训练循环观察其运行情况：
+weights = torch.nn.Parameter(5 * torch.randn((10, 10)))
+opt = SGD([weights], lr=1)
+for t in range(100):
+opt.zero_grad()
+# 清空所有可学习参数的梯度。
+loss = (weights**2).mean()
+# 计算标量损失。
+print(loss.cpu().item())
+loss.backward()
+# 反向传播，计算梯度。
+opt.step()
+# 执行优化器更新。
+〔原文第31 页〕
+这就是训练循环的典型结构：每轮计算损失，再执行一步优化器更新。训练语言模型时，可学习参
+27
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+数来自模型（在PyTorch 中，m.parameters() 返回这个集合），损失则在采样得到的数据批次上计
+算；训练循环的基本结构不变。
+题目（learning_rate_tuning）：调整学习率（1 分）
+我们将看到，学习率是对训练影响最大的超参数之一。先在上述小例子中观察这一点：分别将
+学习率改为1e1、1e2 和1e3，只训练10 次迭代。每个学习率下的损失如何变化？下降更快、更
+慢，还是发散（即在训练过程中增大）？
+提交内容：用一到两句话描述观察到的行为。
+4.3
+AdamW
+现代语言模型通常使用比SGD 更复杂的优化器。近年常用的优化器大多由Adam [D. P. Kingma 等
+人，2015] 衍生而来。我们使用近期工作中广泛采用的AdamW [I. Loshchilov 等人，2019]。AdamW
+对Adam 进行了修改：以与梯度更新解耦的方式加入权重衰减（每次迭代都将参数向0 拉近），从而
+改善正则化效果。我们将按I. Loshchilov 等人[23] 中的算法2 实现AdamW。
+AdamW 是有状态的：它为每个参数维护一阶矩和二阶矩的滑动估计。因此，它用额外内存换取更好
+的稳定性和收敛性。除学习率α 外，AdamW 还有控制矩估计更新的超参数(β1, β2)，以及权重衰减
+率λ。常见设置是(0.9, 0.999)，但LLaMA [H. Touvron 等人，2023] 和GPT-3 [T. B. Brown 等人，2020]
+等大语言模型经常使用(0.9, 0.95)。算法如下；ϵ 是一个小常数（如10−8），用于在v 极小时提高数
+值稳定性。
+〔原文第32 页〕
+算法1：AdamW 优化器
+1. init(θ)
+初始化可学习参数。
+2. m ←0
+一阶矩向量初值，形状与θ 相同。
+3. v ←0
+二阶矩向量初值，形状与θ 相同。
+4. for t = 1, . . . , T do
+5.
+采样数据批次Bt。
+6.
+g ←∇θℓ(θ; Bt)
+计算损失梯度。
+7.
+αt ←α
+p
+1 −βt
+2
+1 −βt
+1
+计算第t 步调整后的α。
+8.
+θ ←θ −αλθ
+应用权重衰减。
+9.
+m ←β1m + (1 −β1)g
+更新一阶矩估计。
+10.
+v ←β2v + (1 −β2)g2
+更新二阶矩估计。
+11.
+θ ←θ −αt
+m
+√v + ϵ
+应用经矩估计调整后的权重更新。
+12. end for
+算法1：AdamW 优化器伪代码。
+注意t 从1 开始。现在请实现这个优化器。
+题目（adamw）：实现AdamW（2 分）
+提交内容：将AdamW 优化器实现为torch.optim.Optimizer 的子类。类的__init__ 应接收
+学习率α，以及β、ϵ 和λ 超参数。为便于保存状态，Optimizer 基类提供了字典self.state，
+将nn.Parameter 对象映射到保存该参数所需信息的字典（对AdamW 而言，即矩估计）。实现
+28
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+adapters.get_adamw_cls，并确保通过uv run pytest -k test_adamw。
+题目（adamw_accounting）：使用AdamW 训练的资源核算（2 分）
+计算运行AdamW 需要多少内存和计算量。假设所有张量都使用float32。
+(a) 运行AdamW 需要多少峰值内存？将答案分解为参数、激活值、梯度和优化器状态的内存用
+量。用batch_size 以及模型超参数vocab_size、context_length、num_layers、d_model、
+num_heads 表示。假设dff = 8
+3dmodel。
+为简化计算，激活值内存只考虑以下组件：
+• Transformer 块：RMSNorm；多头自注意力子层中的QKV 投影、QKT 矩阵乘法、soft-
+max、值的加权和、输出投影；逐位置前馈网络（SwiGLU）中的W1、W2、门控分支
+上的SiLU、逐元素乘积、W3。
+• 最后的RMSNorm。
+• 输出嵌入。
+• logits 上的交叉熵。
+〔原文第33 页〕
+提交内容：参数、激活值、梯度和优化器状态各自的代数表达式，以及总量。
+(b) 将上面的答案用于GPT-2 XL 规模的模型，得到只依赖batch_size 的表达式。在80 GB 内
+存中，最多能使用多大的批次？
+提交内容：形如a · batch_size + b 的表达式，其中a, b 为具体数值，以及最大批次大小。
+(c) AdamW 执行一步更新需要多少FLOPs？
+提交内容：一个代数表达式及简要理由。
+(d) 模型FLOPs 利用率（MFU）定义为实际吞吐量（每秒token 数）相对于硬件理论峰值FLOP
+吞吐量的比率[A. Chowdhery 等人，2022]。NVIDIA H100 GPU 的“float32”运算（实际是
+TensorFloat-32，事实上相当于“bfloat19”）理论峰值为495 teraFLOP/s。假设能达到50%
+MFU，在单张H100 上以批次大小1,024 训练GPT-2 XL 共400K 步，需要多长时间？按照
+J. Kaplan 等人[25] 和J. Hoffmann 等人[26]，假设反向传播FLOPs 是前向传播的两倍。
+提交内容：所需训练小时数及简要理由。
+4.4
+学习率调度
+让损失下降最快的学习率通常会随训练过程而变化。训练Transformer 时，常用学习率调度：开始使
+用较大的学习率快速更新，随后逐渐衰减到较小值。8本作业实现训练LLaMA 时使用的余弦退火调
+度[H. Touvron 等人，2023]。
+调度器就是一个函数：接收当前步数t 和其他相关参数（如初始、最终学习率），返回第t 步梯度更
+新所用的学习率。最简单的是常数调度，无论输入什么t 都返回相同的学习率。
+余弦退火学习率调度接收：(i) 当前迭代次数t；(ii) 最大学习率αmax；(iii) 最小（最终）学习率αmin；
+(iv) 预热迭代次数Tw；(v) 余弦退火的最终迭代次数Tc。第t 步的学习率定义如下：
+预热若t < Tw，则αt =
+t
+Tw
+αmax。
+余弦退火若Tw ≤t ≤Tc，则
+αt = αmin + 1
+2
+
+1 + cos
+ t −Tw
+Tc −Tw
+π
+
+(αmax −αmin).
+8有时也会使用让学习率重新增大的调度（重启），帮助跳出局部极小值。
+29
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+退火结束后若t > Tc，则αt = αmin。
+题目（learning_rate_schedule）：实现带预热的余弦学习率调度（1 分）
+〔原文第34 页〕
+编写一个函数，接收
+t、αmax、αmin、Tw
+和
+Tc，按照上述调度返回学习率
+αt。实现
+adapters.get_lr_cosine_schedule，并确保通过
+uv run pytest -k
+test_get_lr_cosine_schedule。
+4.5
+梯度裁剪
+训练时，有时会遇到产生很大梯度的样本，导致训练不稳定。实践中常用梯度裁剪缓解这一问题：每
+次反向传播后、执行优化器更新之前，限制梯度的范数。
+给定所有参数的梯度g，计算其ℓ2 范数∥g∥2。若该范数小于最大值M，保持g 不变；否则将其乘以
+M
+∥g∥2 + ϵ,
+其中加入一个小常数ϵ（如10−6）以提高数值稳定性。注意，缩放后的范数会略小于M。
+题目（gradient_clipping）：实现梯度裁剪（1 分）
+编写梯度裁剪函数，接收参数列表和最大ℓ2 范数，原地修改每个参数的梯度。使用ϵ = 10−6
+（PyTorch 默认值）。实现适配器adapters.run_gradient_clipping，确保通过uv run pytest
+-k test_gradient_clipping。
+5
+训练循环
+现在终于可以把此前构建的主要组件组合起来：分词后的数据、模型和优化器。
+5.1
+数据加载器
+分词后的数据（例如在tokenizer_experiments 中准备的数据）是一条token 序列x = (x1, . . . , xn)。
+即使源数据由不同文档组成（例如网页或源代码文件），常见做法仍是把它们拼接成一个token 序列，
+在文档之间插入分隔符，例如<|endoftext|>。
+数据加载器把它转换为连续的批次。每批包含B 个长度为m 的序列，以及对应的、同样长为m 的
+下一个token 目标。例如，B = 1, m = 3 时，([x2, x3, x4], [x3, x4, x5]) 就是一个可能的批次。
+这种加载方式从几个方面简化了训练。首先，任意1 ≤i ≤n −m 都能给出有效的训练序列，因此采
+样非常简单。其次，所有训练序列长度相同，无需填充输入，可以提高硬件利用率（也可以通过增
+大批次大小B 提高利用率）。最后，无需加载整个数据集就能采样，因此容易处理无法完整放入内
+存的大数据集。
+题目（data_loading）：实现数据加载（2 分）
+提交内容：编写一个函数，接收NumPy 数组x（包含token ID 的整数数组）、batch_size、
+context_length 和PyTorch 设备字符串（如'cpu' 或'cuda:0'），返回一对张量：采样得到的
+输入序列及对应的下一个token 目标。
+30
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+〔原文第35 页〕
+两个张量的形状都应为(batch_size, context_length)，内容为token ID，并放在指定设备上。
+先实现测试适配器adapters.run_get_batch，再运行uv run pytest -k test_get_batch。
+低资源提示：在CPU 或Apple Silicon 上加载数据
+如果打算在CPU 或Apple Silicon 上训练语言模型，需要把数据放到正确的设备上（随后模型
+也应使用同一个设备）。
+CPU 使用设备字符串'cpu'；Apple Silicon（M 系列芯片）使用'mps'。
+关于MPS，参阅：
+• https://docs.pytorch.org/docs/stable/mps.html
+• https://docs.pytorch.org/docs/stable/notes/mps.html
+• https://developer.apple.com/documentation/metalperformanceshaders
+如果数据集太大，无法载入内存，怎么办？可以使用Unix 系统调用mmap，将磁盘文件映射到虚拟内
+存，只有访问某个内存位置时才按需加载对应内容。这样，你可以“假装”整个数据集已经在内存
+中。NumPy 通过np.memmap 实现这一功能；如果原先用np.save 保存数组，也可在np.load 中设置
+mmap_mode='r'。它会返回一个类似NumPy 数组的对象，访问元素时才按需加载。
+训练时从数据集（即NumPy 数组）采样，请务必以内存映射模式加载数据集：根据保存方式，使用
+np.memmap 或np.load 的mmap_mode='r'。同时指定与被加载数组一致的dtype。最好明确检查映射
+后的数据是否正确，例如，是否出现超出预期词表大小的值。
+5.2
+检查点
+除了加载数据，还需要在训练过程中保存模型。运行任务时，我们常希望恢复中途停止的训练，例
+如任务超时或机器故障。即使一切顺利，也可能希望之后访问中间模型，用于分析训练动态、从不
+同训练阶段的模型采样等。
+检查点应包含恢复训练所需的全部状态。至少要能恢复模型权重。如果使用AdamW 等有状态的优
+化器，还需保存优化器状态（例如AdamW 的矩估计）。为恢复学习率调度，还需要知道停止时的迭
+代次数。
+PyTorch 可以方便地保存这些内容：每个nn.Module 都有state_dict() 方法，返回包含所有可学习
+权重的字典；对应的load_state_dict() 可以恢复权重。torch.optim.Optimizer 也提供相同方法。
+最后，torch.save(obj, dest) 可以把对象（例如部分值为张量、同时包含整数等普通Python 对象
+的字典）写入文件路径或类文件对象，再通过torch.load(src) 加载回内存。
+〔原文第36 页〕
+题目（checkpointing）：实现模型检查点（1 分）
+实现以下两个函数以保存和加载检查点：
+def save_checkpoint(model, optimizer, iteration, out)
+将model、optimizer 和iteration 的全部状态写入类文件对象out。可以调用模型和优化器的
+state_dict 取得相关状态，再用torch.save(obj, out) 将obj 写入out（PyTorch 支持文件路
+径和类文件对象）。通常将obj 设为字典，但只要之后能够加载，也可以使用其他格式。
+函数接收以下参数：
+model: torch.nn.Module
+31
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+optimizer: torch.optim.Optimizer
+iteration: int
+out: str | os.PathLike | typing.BinaryIO | typing.IO[bytes]
+def load_checkpoint(src, model, optimizer)
+从src（文件路径或类文件对象）加载检查点，再恢复模型与优化器状态。返回检查点中保存
+的迭代次数。可以使用torch.load(src) 读取save_checkpoint 保存的内容，再调用模型和优
+化器的load_state_dict 恢复状态。
+函数接收以下参数：
+src: str | os.PathLike | typing.BinaryIO | typing.IO[bytes]
+model: torch.nn.Module
+optimizer: torch.optim.Optimizer
+实现adapters.run_save_checkpoint 和adapters.run_load_checkpoint，确保通过uv run
+pytest -k test_checkpointing。
+5.3
+训练循环
+现在终于可以将所有组件组合到主训练脚本中。最好能方便地用不同超参数启动训练（例如通过命
+令行参数传入），因为后面会反复运行实验，研究各种选择对训练的影响。
+题目（training_together）：整合各个组件（4 分）
+提交内容：编写一个脚本，运行训练循环，在用户提供的输入上训练模型。建议至少支持：
+• 配置和控制模型及优化器的各种超参数。
+• 使用np.memmap 高效加载大型训练集和验证集，节约内存。
+• 将检查点序列化到用户指定的路径。
+• 定期记录训练和验证表现，例如输出到控制台和／或Weights and Biases 等外部服务。9
+6
+生成文本
+〔原文第37 页〕
+既然能够训练模型，最后还需要让它生成文本。回顾一下：语言模型接收长度为sequence_length
+的整数序列（也可能带批次维度），生成大小为(sequence_length, vocab_size) 的矩阵；每个序列
+位置对应一个概率分布，预测该位置之后的下一个token。下面编写若干函数，把它变成新序列的采
+样过程。
+Softmax
+按照标准约定，语言模型输出最终线性层的结果，即logits。因此，还要使用式(10) 中介绍的softmax，
+将它们转换为归一化概率。
+9https://wandb.ai
+32
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+解码
+为了从模型生成文本（解码），我们提供一个前缀token 序列，即提示词（prompt），让模型生成一个
+词表上的概率分布，预测下一个token。然后从该分布中采样，确定输出token。
+具体而言，一步解码接收序列x1...t，按照以下公式产生token xt+1：
+P(xt+1 = i | x1...t) =
+exp(vi)
+P
+j exp(vj),
+(21)
+v = TransformerLM(x1...t)t ∈Rvocab_size.
+(22)
+其中TransformerLM 接收长度为sequence_length 的序列，输出大小为(sequence_length,
+vocab_size) 的矩阵。因为需要的是第t 个位置对下一个token 的预测，所以取矩阵中最后一个位置
+的输出。
+反复从这些单步条件分布采样，并把已生成token 追加到下一步解码的输入，就得到一个基本解码
+器。遇到序列结束token <|endoftext|>，或者达到用户指定的最大生成token 数时停止。
+解码技巧
+我们使用小模型做实验，而小模型有时会生成质量很差的文本。两个简单技巧有助于缓解这一问题。
+第一是温度缩放：在softmax 中加入温度参数τ，得到
+softmax(v, τ)i =
+exp(vi/τ)
+Pvocab_size
+j=1
+exp(vj/τ)
+.
+(23)
+注意，当τ →0 时，v 中最大的元素将占据主导，softmax 输出趋于集中在该最大元素上的one-hot
+向量。
+〔原文第38 页〕
+第二是核采样（nucleus sampling），也称top-p 采样：通过截去低概率token 来修改采样分布。设q 是
+（经温度缩放的）softmax 得到的、大小为vocab_size 的概率分布。超参数为p 的核采样按下式生成
+下一个token：
+P(xt+1 = i | q) =
+
+
+
+
+
+qi
+P
+j∈V (p) qj
+,
+i ∈V (p),
+0,
+其他情况.
+(24)
+其中V (p) 是使P
+j∈V (p) qj ≥p 成立的最小索引集合。可以先按概率大小对q 排序，再依次选取概率
+最大的词表项，直到累计概率达到目标p。
+题目（decoding）：解码（3 分）
+提交内容：实现从语言模型解码的函数。建议支持：
+• 为用户给定的提示词生成续写，即接收x1...t，采样后续内容，直到遇到<|endoftext|>。
+• 允许用户控制最大生成token 数。
+• 给定温度值，在采样前对预测的下一个token 分布进行softmax 温度缩放。
+• 给定用户指定的阈值，进行top-p 采样[A. Holtzman 等人，2020]，也称核采样。
+7
+实验
+现在将所有组件组合起来，在预训练数据集上训练小型语言模型。
+33
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+7.1
+如何开展实验及提交内容
+理解Transformer 各架构组件设计原因的最佳方式，就是亲自修改并运行它。动手经验无法替代。
+为此，实验应当快速、系统一致，并保留记录。为快速实验，我们将在小规模模型（总参数量约17M）
+和简单数据集TinyStories 上运行许多实验。为保证一致性，你需要系统地消融组件、改变超参数。为
+保留记录，我们要求提交实验日志，以及每个实验对应的学习曲线。
+为了提交损失曲线，请定期评估验证损失，同时记录步数和实际经过时间（wall-clock time）。Weights
+and Biases 等日志工具可能有帮助。
+题目（experiment_log）：实验日志（3 分）
+为训练和评估代码建立实验跟踪基础设施，以便根据梯度更新步数和实际经过时间跟踪实验及
+损失曲线。
+〔原文第39 页〕
+提交内容：实验日志基础设施代码，以及本节后续题目的实验日志（记录你尝试过的全部内容
+的文档）。
+7.2
+TinyStories
+我们先使用非常简单的数据集TinyStories [R. Eldan 等人，1]。在该数据集上，模型训练很快，而且
+可以观察到一些有趣行为。第1 节说明了如何获取数据集。下面是一个样例。
+示例（tinystories_example）：TinyStories 中的一个样例
+英文原文（保留数据内容）：
+Once upon a time there was a little boy named Ben. Ben loved to explore the world around him. He saw
+many amazing things, like beautiful vases that were on display in a store. One day, Ben was walking
+through the store when he came across a very special vase. When Ben saw it he was amazed! He said,
+“Wow, that is a really amazing vase! Can I buy it?”The shopkeeper smiled and said, “Of course
+you can. You can take it home and show all your friends how amazing it is!”So Ben took the vase
+home and he was so proud of it! He called his friends over and showed them the amazing vase. All
+his friends thought the vase was beautiful and couldn’t believe how lucky Ben was. And that’s how
+Ben found an amazing vase in the store!
+中文翻译：
+从前，有个小男孩叫本。本喜欢探索周围的世界。他见过许多奇妙的东西，比如商店里陈列
+的漂亮花瓶。有一天，本在商店里走着，发现了一个很特别的花瓶。他看见它时惊叹不已！他
+说：“哇，这真是个了不起的花瓶！我可以买它吗？”店主笑着说：“当然可以。你可以把它带
+回家，让所有朋友看看它有多棒！”于是，本把花瓶带回家，为它感到非常自豪。他叫来朋友，
+给他们看这个奇妙的花瓶。所有朋友都觉得花瓶很漂亮，简直不敢相信本这么幸运。本就是这
+样在商店里找到了一个奇妙的花瓶！
+7.2.1
+超参数调优
+我们提供一些基本超参数作为起点，并请你为其他超参数寻找合适的设置。
+词表大小：10,000。
+典型词表大小为数万到数十万。请尝试改变这一值，观察词表与模型行为的变化。
+34
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+上下文长度：256。
+TinyStories 这样的简单数据集可能不需要很长的序列，但后续的OpenWebText 数据可能需要调
+整。尝试改变它，观察对每次迭代运行时间和最终困惑度的影响。
+d_model：512。
+这比许多小型Transformer 论文采用的768 维略小，但运行更快。
+d_ff：1,344。
+约为8
+3dmodel，并且是64 的倍数，有利于GPU 性能。
+RoPE 参数Θ：10,000。
+层数和头数：4 层，16 个头。
+组合起来约有17M 个非嵌入参数，属于相当小的Transformer。
+处理的总token 数：327,680,000。
+批次大小× 总步数× 上下文长度应大致等于该值。
+其他超参数需要通过试验寻找较好的默认值，包括学习率、学习率预热、AdamW 的其他超参数
+(β1, β2, ϵ) 和权重衰减。D. P. Kingma 等人[22] 给出了一些典型选择。
+7.2.2
+组合起来
+现在可以取得训练好的BPE 分词器，对训练数据集分词，再运行你编写的训练循环。重要提示：如
+果实现正确且高效，上述超参数配置在一张B200 GPU 上应运行约20–30 分钟。
+〔原文第40 页〕
+如果明显慢于这一时间，请检查数据加载、检查点保存或验证损失计算是否成为瓶颈，并确保实现
+正确地进行了批处理。
+7.2.3
+调试模型架构的技巧
+我们强烈建议熟悉IDE 内置的调试器（例如VSCode/Zed 中的调试器），它比打印语句调试更节约时
+间。如果使用文本编辑器，可以使用ipdb 等工具。调试模型架构时，还有以下良好实践：
+• 开发任何神经网络架构时，常见的第一步是让模型过拟合单个小批次。如果实现正确，应能很
+快把训练损失降到接近0。
+• 在不同模型组件设置断点，检查中间张量的形状是否符合预期。
+• 监测激活值、模型权重和梯度的范数，确保它们没有爆炸或消失。
+题目（learning_rate）：调整学习率（2 B200 小时；3 分）
+学习率是最重要的待调超参数之一。基于已经训练的基础模型，回答以下问题：
+(a) 对学习率进行超参数扫描，报告最终损失；若优化器发散，则注明。
+提交内容：多个学习率对应的学习曲线，并解释超参数搜索策略。
+提交内容：一个在TinyStories 上每token 验证损失不超过1.45 的模型。
+35
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+低资源提示：在CPU 或Apple Silicon 上训练较少步数
+如果使用cpu 或mps，应把处理的总token 数降低到40,000,000，这已足以生成相当流畅
+的文本。目标验证损失也可以从1.45 放宽到2.00。
+在带36 GB RAM 的M4 Max 芯片上运行参考实现，并调好学习率后，我们采用批次大小
+× 总步数× 上下文长度= 32 × 5000 × 256 = 40, 960, 000 个token。在cpu 上耗时1 小时
+22 分钟，在mps 上耗时36 分钟。第5,000 步的验证损失为1.80。
+还有一些建议：
+• 若训练N 步，建议调整余弦学习率衰减，使其恰好在第N 步完成衰减，即达到最
+小学习率。
+• 使用mps 时，不要启用TF32 内核，即不要像使用cuda 时那样设置：
+torch.set_float32_matmul_precision('high')
+我们曾在mps 上尝试启用TF32 内核（torch 2.9.0），发现后端有时会悄悄使用存在错
+误的内核，导致训练不稳定。
+〔原文第41 页〕
+• 可以用torch.compile 对模型进行即时编译，加快训练。具体而言，在cpu 上：
+model = torch.compile(model)
+在mps 上，可以用下面的方式对反向传播进行一定优化：
+model = torch.compile(model, backend="aot_eager")
+截至torch 2.9.0，mps 尚不支持使用Inductor 编译。
+(b) 一个常见经验说法是，最佳学习率位于“稳定性的边缘”。研究开始出现发散的学习率与
+最佳学习率之间的关系。
+提交内容：一组逐渐增大学习率的学习曲线，其中至少包含一次发散运行，并分析它与收
+敛速度的关系。
+下面改变批次大小，观察训练如何变化。批次大小很重要：更大的矩阵乘法可以提高GPU 效率。但
+是否总是越大越好？通过实验来回答。
+题目（batch_size_experiment）：改变批次大小（1 B200 小时；1 分）
+把批次大小从1 一直变化到GPU 显存所允许的上限。中间至少尝试几个值，包括64 和128 等
+典型大小。
+提交内容：不同批次大小对应的学习曲线，必要时重新优化学习率。
+提交内容：用几句话讨论有关批次大小及其对训练影响的发现。
+有了解码器，现在就可以生成文本了！我们将从模型采样，看看效果如何。作为参考，你的输出应
+至少达到下面样例的水平。
+示例（ts_generate_example）：TinyStories 语言模型的生成样例
+英文原文：
+Once upon a time, there was a pretty girl named Lily. She loved to eat gum, especially the big black
+one. One day, Lily’s mom asked her to help cook dinner. Lily was so excited! She loved to help
+36
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+her mom. Lily’s mom made a big pot of soup for dinner. Lily was so happy and said, “Thank you,
+Mommy! I love you.”She helped her mom pour the soup into a big bowl. After dinner, Lily’s mom
+made some yummy soup. Lily loved it! She said, “Thank you, Mommy! This soup is so yummy!”
+Her mom smiled and said,“I’m glad you like it, Lily.”They finished cooking and continued to cook
+together. The end.
+中文翻译（保留原样例的重复与逻辑问题）：
+从前，有个漂亮女孩叫莉莉。她喜欢吃口香糖，尤其是那块又大又黑的。有一天，莉莉的妈妈
+让她帮忙做晚饭。莉莉非常兴奋！她喜欢帮助妈妈。妈妈为晚饭做了一大锅汤。莉莉高兴地
+说：“谢谢你，妈妈！我爱你。”她帮妈妈把汤倒进一个大碗。晚饭后，妈妈又做了一些美味的
+汤。莉莉很喜欢！她说：“谢谢你，妈妈！这汤真好喝！”妈妈笑着说：“我很高兴你喜欢，莉
+莉。”她们做完了饭，又继续一起做饭。故事结束。
+低资源提示：在CPU 或Apple Silicon 上生成文本
+〔原文第42 页〕
+如果使用处理40M 个token 的低资源配置，生成结果应仍然像英语，但不如上面的样例流畅。
+例如，我们在40M 个token 上训练的TinyStories 语言模型生成了如下文本：
+Once upon a time, there was a little girl named Sue. Sue had a tooth that she loved very much. It was
+his best head. One day, Sue went for a walk and met a ladybug! They became good friends and played
+on the path together.
+“Hey, Polly! Let’s go out!”said Tim. Sue looked at the sky and saw that it was diﬀicult to find a way
+to dance shining. She smiled and agreed to help the talking!“
+As Sue watched the sky moved, what it was. She
+中文翻译（原文本来就有语病、指代混乱与未完成的句子）：
+从前，有个小女孩叫苏。苏有一颗她非常喜欢的牙齿。那是他最好的头。有一天，苏出去散步，
+遇到一只瓢虫！她们成为好朋友，一起在小路上玩耍。
+“嘿，波莉！我们出去吧！”蒂姆说。苏看着天空，发现很难找到一种跳舞发光的方法。她微笑
+着，同意帮助说话！“
+当苏看着天空移动，原来是什么。她
+具体题目和要求如下：
+题目（generate）：生成文本（1 分）
+使用解码器和训练好的检查点，报告模型生成的文本。为了获得流畅输出，可能需要调整温度、
+top-p 等解码参数。
+提交内容：至少256 个token 的生成文本（或在首个<|endoftext|> 处停止），简要评论其流畅
+性，并指出至少两个影响输出质量好坏的因素。
+7.3
+消融与架构修改
+理解Transformer 的最佳方式，是实际修改它并观察行为。下面做几个简单消融和修改。
+消融1：层归一化
+人们常说，层归一化对Transformer 的训练稳定性很重要。不过，我们也许想冒一点险：从每个Trans-
+former 块中移除RMSNorm，看看会怎样。
+37
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+题目（layer_norm_ablation）：移除RMSNorm 并训练（0.5 B200 小时；1 分）
+移除Transformer 中所有RMSNorm 并训练。采用此前的最佳学习率时会发生什么？降低学习率
+能否让训练稳定？
+提交内容：移除RMSNorm 后的训练学习曲线，以及采用最佳学习率时的学习曲线。
+提交内容：用几句话评论RMSNorm 的影响。
+接下来研究另一种乍看之下似乎任意的层归一化选择。预归一化Transformer 块定义为
+z = x + MultiHeadSelfAttention(RMSNorm(x)),
+(25)
+y = z + FFN(RMSNorm(z)).
+(26)
+〔原文第43 页〕
+这是对原始Transformer 架构少数几个形成“共识”的改动之一。原始架构采用后归一化：
+z = RMSNorm(x + MultiHeadSelfAttention(x)),
+(27)
+y = RMSNorm(z + FFN(z)).
+(28)
+下面改回后归一化，看看结果。
+题目（pre_norm_ablation）：实现后归一化并训练（0.5 B200 小时；1 分）
+将预归一化Transformer 实现修改为后归一化，训练并观察结果。
+提交内容：后归一化Transformer 的学习曲线，并与预归一化模型比较。
+我们看到，层归一化对Transformer 的行为影响很大，甚至归一化所在的位置也很重要。
+消融2：位置嵌入
+下面研究位置嵌入对模型性能的影响。具体而言，将使用RoPE 的基础模型与完全不使用位置嵌入
+的模型（NoPE）比较。理论上，仅解码器Transformer，即我们实现的这种带因果掩码的模型，即使
+没有显式提供位置嵌入，也可以推断相对或绝对位置信息[Y.-H. H. Tsai 等人，2019；A. Kazemnejad
+等人，2023]。现在通过实验比较NoPE 与RoPE。
+题目（no_pos_emb）：实现NoPE（0.5 B200 小时；1 分）
+修改使用RoPE 的Transformer，完全移除位置嵌入信息，观察结果。
+提交内容：比较RoPE 与NoPE 性能的学习曲线。
+消融3：SwiGLU 与SiLU
+下面遵循N. Shazeer [20]，检验前馈网络中门控的重要性。比较SwiGLU 前馈网络与使用SiLU 激活、
+但没有门控线性单元（GLU）的网络：
+FFNSiLU(x) = W2 SiLU(W1x).
+(29)
+回顾一下，SwiGLU 实现的中间维度约为dff = 8
+3dmodel，同时保证dff mod 64 = 0，以利用GPU Tensor
+Core。这个消融基线中的FFNSiLU 则应设dff = 4dmodel，使参数量与默认SwiGLU 网络大致一致；后
+者有三个权重矩阵，而不是两个。
+38
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+题目（swiglu_ablation）：SwiGLU 与SiLU（0.5 B200 小时；1 分）
+〔原文第44 页〕
+提交内容：在参数量大致相同的前提下，比较SwiGLU 与SiLU 前馈网络性能的学习曲线。
+提交内容：用几句话讨论你的发现。
+低资源提示：GPU 资源有限的线上同学应在TinyStories 上测试修改
+作业剩余部分将转向规模更大、噪声更多的网页数据集OpenWebText，尝试架构修改，并且可
+以选择提交课程排行榜。
+在OpenWebText 上把语言模型训练到能够流畅生成文本，需要很长时间。因此，建议GPU 使
+用机会有限的线上同学继续在TinyStories 上测试修改，以验证损失评估性能。
+7.4
+在OpenWebText 上运行
+现在转向一种更标准的、由网页抓取得到的预训练数据集。我们同样以单个文本文件提供OpenWeb-
+Text [A. Gokaslan 等人，2019] 的一个小样本，获取方式见第1 节。
+下面是OpenWebText 的一个样例。注意，文本更接近现实，也更复杂、多样。你可以浏览训练数据
+集，了解网页抓取语料中的训练数据是什么样的。
+示例（owt_example）：OWT 中的一个样例
+英文原文：
+Baseball Prospectus director of technology Harry Pavlidis took a risk when he hired Jonathan Judge.
+Pavlidis knew that, as Alan Schwarz wrote in The Numbers Game,“no corner of American culture is
+more precisely counted, more passionately quantified, than performances of baseball players.”With
+a few clicks here and there, you can find out that Noah Syndergaard’s fastball revolves more than
+2,100 times per minute on its way to the plate, that Nelson Cruz had the game’s highest average exit
+velocity among qualified hitters in 2016 and myriad other tidbits that seem ripped from a video game
+or science fiction novel. The rising ocean of data has empowered an increasingly important actor in
+baseball’s culture: the analytical hobbyist.
+That empowerment comes with added scrutiny –on the measurements, but also on the people and
+publications behind them. With Baseball Prospectus, Pavlidis knew all about the backlash that accom-
+panies quantitative imperfection. He also knew the site’s catching metrics needed to be reworked, and
+that it would take a learned mind –someone who could tackle complex statistical modeling problems
+–to complete the job.
+“He freaks us out.”Harry Pavlidis
+Pavlidis had a hunch that Judge “got it”based on the latter’s writing and their interaction at a
+site-sponsored ballpark event. […]
+中文翻译：
+Baseball Prospectus 的技术总监哈里∙帕夫利迪斯聘用乔纳森∙贾奇时，冒了一定风险。
+帕夫利迪斯知道，正如艾伦∙施瓦茨在《数字游戏》中写的：“在美国文化中，没有哪一个领域
+像棒球运动员的表现那样，被如此精确地统计、如此热切地量化。”只需点击几下，你就能知
+道诺亚∙辛德加德投出的快速球在飞向本垒板时每分钟旋转超过2,100 圈，知道纳尔逊∙克鲁兹
+在2016 年符合统计资格的击球手中拥有全联盟最高的平均击球初速，还能了解无数仿佛来自
+电子游戏或科幻小说的细节。不断扩大的数据海洋，赋予了棒球文化中一种日益重要的角色
+更多能力：数据分析爱好者。
+39
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+这种能力也伴随着更多审视，既针对测量结果，也针对其背后的人和出版机构。在Baseball
+Prospectus，帕夫利迪斯非常清楚，定量分析不够完善会招来怎样的批评。他也知道，网站的捕
+手评价指标需要重做，而完成这项工作需要一位学识深厚、能够解决复杂统计建模问题的人。
+“他让我们感到震惊。”——哈里∙帕夫利迪斯
+从贾奇的文章，以及两人在网站赞助的一次球场活动中的交流来看，帕夫利迪斯直觉认为，贾
+奇“懂其中的门道”。［……］
+〔原文第45 页〕
+注意：这个实验可能需要重新调整学习率、批次大小等超参数。
+题目（main_experiment）：在OWT 上实验（2 B200 小时；2 分）
+使用与TinyStories 相同的模型架构和总训练迭代次数，在OpenWebText 上训练语言模型。模型
+表现如何？
+提交内容：语言模型在OpenWebText 上的学习曲线。描述其损失与TinyStories 的差异，并解释
+应当如何理解这些损失。
+提交内容：OpenWebText 语言模型生成的文本，格式与TinyStories 的输出相同。文本是否流畅？
+明明模型和计算预算与TinyStories 相同，为什么输出质量更差？
+7.5
+自主修改与排行榜
+恭喜走到这里，你快完成了！接下来尝试改进Transformer 架构，并与班上其他同学比较你的超参数
+和架构选择。
+排行榜规则
+除以下限制外，没有其他限制：
+运行时间：
+提交的程序在一张B200 上最多运行45 分钟。如果使用SLURM 或Modal，可以在提交脚本中
+强制设置此限制。
+数据：
+只能使用我们提供的OpenWebText 训练数据集。
+除此之外，可以自由尝试任何方法。
+如果需要实现思路，可以参考：
+• 先进的开源LLM 系列，例如Llama 3 [A. Grattafiori 等人，2024] 或Qwen 2.5 [A. Yang 等人，2024]。
+• NanoGPT speedrun 仓库：https://github.com/KellerJordan/modded-nanogpt。社区成员
+在其中发布了许多用于小规模语言模型预训练“速通”的有趣改动。例如，一个可追溯到原始
+Transformer 论文的常见改动，是将输入和输出嵌入的权重绑定共享（参见A. Vaswani 等人[8]
+第3.4 节，以及A. Chowdhery 等人[16] 第2 节）。若尝试权重绑定，可能需要降低嵌入／语言
+模型头初始化的标准差。
+在尝试完整的45 分钟运行前，应先在OpenWebText 的小子集或TinyStories 上测试。
+需要提醒的是，在这个排行榜设置下有效的一些修改，不一定能推广到更大规模预训练。课程的缩
+放定律单元会进一步讨论这一点。
+40
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+题目（leaderboard）：排行榜（10 B200 小时；6 分）
+〔原文第46 页〕
+按照上述排行榜规则训练模型，目标是在0.75 B200 小时内尽可能降低语言模型的验证损失。
+提交内容：最终记录的验证损失、一条横轴明确为实际经过时间且少于45 分钟的学习曲线，
+以及所采用方法的说明。排行榜提交应至少超过损失为5.0 的朴素基线。提交地址：https:
+//github.com/stanford-cs336/assignment1-basics-leaderboard。
+参考文献
+〔原文第46–47 页〕
+原始题名予以保留以便检索；其后的中文题名为本译本所加。作者、编号和原文提供的出版信息保
+持一致。
+[1] R. Eldan and Y. Li, “TinyStories: How Small Can Language Models Be and Still Speak Coherent English?.”
+2023.
+中文题名：TinyStories：语言模型可以小到什么程度，仍能说出连贯的英语？
+[2] A. Gokaslan, V. Cohen, E. Pavlick, and S. Tellex, “OpenWebText corpus.”2019.
+中文题名：OpenWebText 语料库。
+[3] R. Sennrich, B. Haddow, and A. Birch, “Neural Machine Translation of Rare Words with Subword Units,”in
+Proc. of ACL, 2016.
+中文题名：使用子词单元进行罕见词的神经机器翻译。
+[4] C. Wang, K. Cho, and J. Gu, “Neural Machine Translation with Byte-Level Subwords.”2019.
+中文题名：使用字节级子词的神经机器翻译。
+[5] P. Gage, “A new algorithm for data compression,”C Users Journal, vol. 12, no. 2, pp. 23–38, Feb. 1994.
+中文题名：一种新的数据压缩算法。
+[6] A. Radford, J. Wu, R. Child, D. Luan, D. Amodei, and I. Sutskever, “Language Models are Unsupervised
+Multitask Learners.”2019.
+中文题名：语言模型是无监督的多任务学习器。
+[7] A. Radford, K. Narasimhan, T. Salimans, and I. Sutskever,“Improving Language Understanding by Generative
+Pre-Training.”2018.
+中文题名：通过生成式预训练提升语言理解能力。
+[8] A. Vaswani et al., “Attention is All you Need,”in Proc. of NeurIPS, 2017.
+中文题名：注意力就是你所需要的全部。
+[9] T. Q. Nguyen and J. Salazar,“Transformers without Tears: Improving the Normalization of Self-Attention,”in
+Proc. of IWSWLT, 2019.
+中文题名：无需烦恼的Transformer：改进自注意力的归一化。
+[10] R. Xiong et al., “On Layer Normalization in the Transformer Architecture,”in Proc. of ICML, 2020.
+中文题名：论Transformer 架构中的层归一化。
+[11] J. L. Ba, J. R. Kiros, and G. E. Hinton, “Layer Normalization.”2016.
+中文题名：层归一化。
+[12] H. Touvron et al., “LLaMA: Open and Eﬀicient Foundation Language Models.”2023.
+中文题名：LLaMA：开放且高效的基础语言模型。
+[13] B. Zhang and R. Sennrich, “Root Mean Square Layer Normalization,”in Proc. of NeurIPS, 2019.
+中文题名：均方根层归一化。
+[14] A. Grattafiori et al., “The Llama 3 Herd of Models.”[在线]. https://arxiv.org/abs/2407.21783
+中文题名：Llama 3 模型家族。
+[15] A. Yang et al., “Qwen2.5 Technical Report,”arXiv preprint arXiv:2412.15115, 2024.
+41
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+中文题名：Qwen2.5 技术报告。
+[16] A. Chowdhery et al., “PaLM: Scaling Language Modeling with Pathways.”2022.
+中文题名：PaLM：使用Pathways 扩展语言建模规模。
+[17] D. Hendrycks and K. Gimpel,“Bridging Nonlinearities and Stochastic Regularizers with Gaussian Error Linear
+Units.”2016.
+中文题名：通过高斯误差线性单元连接非线性函数与随机正则化。
+[18] S. Elfwing, E. Uchibe, and K. Doya, “Sigmoid-Weighted Linear Units for Neural Network Function Approxi-
+mation in Reinforcement Learning.”[在线]. https://arxiv.org/abs/1702.03118
+中文题名：用于强化学习中神经网络函数逼近的Sigmoid 加权线性单元。
+[19] Y. N. Dauphin, A. Fan, M. Auli, and D. Grangier, “Language Modeling with Gated Convolutional Networks.”
+[在线]. https://arxiv.org/abs/1612.08083
+中文题名：使用门控卷积网络进行语言建模。
+[20] N. Shazeer, “GLU Variants Improve Transformer.”2020.
+中文题名：GLU 变体改进Transformer。
+[21] J. Su, Y. Lu, S. Pan, B. Wen, and Y. Liu,“RoFormer: Enhanced Transformer with Rotary Position Embedding.”
+2021.
+中文题名：RoFormer：用旋转位置嵌入增强Transformer。
+[22] D. P. Kingma and J. Ba, “Adam: A Method for Stochastic Optimization,”in Proc. of ICLR, 2015.
+中文题名：Adam：一种随机优化方法。
+[23] I. Loshchilov and F. Hutter, “Decoupled Weight Decay Regularization,”in Proc. of ICLR, 2019.
+中文题名：解耦的权重衰减正则化。
+[24] T. B. Brown et al., “Language Models are Few-Shot Learners,”in Proc. of NeurIPS, 2020.
+中文题名：语言模型是少样本学习器。
+[25] J. Kaplan et al., “Scaling Laws for Neural Language Models.”2020.
+中文题名：神经语言模型的缩放定律。
+[26] J. Hoffmann et al., “Training Compute-Optimal Large Language Models.”2022.
+中文题名：训练计算最优的大语言模型。
+[27] A. Holtzman, J. Buys, L. Du, M. Forbes, and Y. Choi, “The Curious Case of Neural Text Degeneration,”in
+Proc. of ICLR, 2020.
+中文题名：神经文本退化的奇特现象。
+[28] Y.-H. H. Tsai, S. Bai, M. Yamada, L.-P. Morency, and R. Salakhutdinov, “Transformer Dissection: An Uni-
+fied Understanding for Transformer‘s Attention via the Lens of Kernel,”in Proceedings of the 2019 Conference
+on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural
+Language Processing (EMNLP-IJCNLP), K. Inui, J. Jiang, V. Ng, and X. Wan, Eds., Hong Kong, China: Asso-
+ciation for Computational Linguistics, Nov. 2019, pp. 4344–4353. doi: 10.18653/v1/D19-1443.
+中文题名：剖析Transformer：从核函数的视角统一理解Transformer 注意力。
+[29] A. Kazemnejad, I. Padhi, K. Natesan, P. Das, and S. Reddy, “The Impact of Positional Encoding on Length
+Generalization in Transformers,”in Thirty-seventh Conference on Neural Information Processing Systems, 2023.
+[在线]. https://openreview.net/forum?id=Drrl2gcjzl
+中文题名：位置编码对Transformer 长度泛化的影响。
+42
+
+
+=====PAGE=====
+
+CS336 作业1（基础）
+v26.0.3 中文译本
+2026 年春季
+译注：原文表述提示
+本页为译者说明，不属于原作业正文，不增加或减少作业要求。正文保留了原文的版本信息、数值、
+建议和题目。阅读时可注意以下几点：
+1. API 使用范围。原文第1 页概括禁止使用大多数torch.nn 功能，但后面的具体题目明确要求或
+允许使用torch.nn.init.trunc_normal_、Module.load_state_dict 等。译文同时保留这些原
+始说明；实际实现时，应结合后文针对具体组件的要求理解。
+2. MFU 的量纲。原文第33 页把MFU 简述为token 吞吐量相对于硬件FLOP 吞吐量的比率。这省
+略了单位换算：严谨计算时，需要用模型每token 的FLOPs 将token/s 换成FLOP/s，再除以硬件
+峰值FLOP/s。正文保留原文表述，未替题目完成资源核算。
+3. 温度趋于零。原文第37 页说，当温度趋于0 时，softmax 趋于最大元素上的one-hot 分布。这隐
+含最大值唯一的条件；若多个logits 并列最大，其概率会集中并均分在这些并列最大项上。式
+(23) 仍应理解为τ > 0 下的公式，τ →0+ 是极限，而非直接代入0。
+4. 参数量口径。原文第38 页将实验模型描述为“总参数量约17M”，而第39 页又写成“约17M
+个非嵌入参数”。二者统计口径不同，译文均按原文保留；核算时应明确是否包含输入嵌入和输
+出投影。
+5. 运行时间与软件版本。原文第3 页和第40 页给出了不同的CPU/MPS 运行时间，但并未说明它
+们对应完全相同的训练配置。译文不将其统一成一个估计。关于MPS、TF32 和编译支持的说明
+也保留了原文的torch 2.9.0 语境，不应将其自动视为所有后续版本的结论。
+6. 归一化形式。原文第43 页用RMSNorm 写出后归一化的对照公式(27)–(28)；原始Transformer
+论文实际使用LayerNorm，这一点原文第19 页也有说明。此处公式表示本作业采用RMSNorm
+的后归一化变体。
+43

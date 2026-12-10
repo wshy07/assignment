@@ -1,0 +1,38 @@
+{
+  "description": "M5 trial: 学习率加倍到 2e-3，其余不变",
+  "model": {
+    "vocab_size": 10000,
+    "context_length": 256,
+    "d_model": 256,
+    "num_layers": 4,
+    "num_heads": 8,
+    "d_ff": 704,
+    "rope_theta": 10000.0,
+    "use_rope": true,
+    "use_norm": true,
+    "ffn_type": "swiglu",
+    "tie_embeddings": false
+  },
+  "training": {
+    "batch_size": 8,
+    "gradient_accumulation": 4,
+    "total_steps": 150,
+    "schedule_steps": 500,
+    "max_lr": 0.002,
+    "min_lr": 0.0001,
+    "warmup_steps": 20,
+    "beta1": 0.9,
+    "beta2": 0.95,
+    "weight_decay": 0.01,
+    "eps": 1e-08,
+    "max_grad_norm": 1.0,
+    "eval_every": 50,
+    "eval_batches": 16,
+    "eval_batch_size": 8,
+    "eval_context_length": 256,
+    "save_every": 50,
+    "seed": 42,
+    "precision": "fp32",
+    "cpu_threads": 8
+  }
+}

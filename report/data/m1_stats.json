@@ -1,0 +1,182 @@
+{
+  "tiny": {
+    "vocab_size": 280,
+    "merges": 23,
+    "merge_list": [
+      "he",
+      "the",
+      "an",
+      "at",
+      "aa",
+      " the",
+      "�",
+      "lo",
+      "llo",
+      "hello",
+      "cat",
+      "ban",
+      "ana",
+      " w",
+      " cat",
+      " ban",
+      "，",
+      "�",
+      "好",
+      "�",
+      "你",
+      "你好",
+      "rl"
+    ],
+    "merge_hex": [
+      "6865",
+      "746865",
+      "616e",
+      "6174",
+      "6161",
+      "20746865",
+      "efbc",
+      "6c6f",
+      "6c6c6f",
+      "68656c6c6f",
+      "636174",
+      "62616e",
+      "616e61",
+      "2077",
+      "20636174",
+      "2062616e",
+      "efbc8c",
+      "e5a5",
+      "e5a5bd",
+      "e4bd",
+      "e4bda0",
+      "e4bda0e5a5bd",
+      "726c"
+    ],
+    "samples": {
+      "你好，world！": {
+        "ids": [
+          278,
+          273,
+          119,
+          111,
+          279,
+          100,
+          263,
+          129
+        ],
+        "decoded": "你好，world！",
+        "roundtrip": true
+      },
+      "once upon a time 🙂": {
+        "ids": [
+          111,
+          110,
+          99,
+          101,
+          32,
+          117,
+          112,
+          111,
+          110,
+          32,
+          97,
+          32,
+          116,
+          105,
+          109,
+          101,
+          32,
+          240,
+          159,
+          153,
+          130
+        ],
+        "decoded": "once upon a time 🙂",
+        "roundtrip": true
+      },
+      "<|endoftext|>the cat": {
+        "ids": [
+          256,
+          258,
+          271
+        ],
+        "decoded": "<|endoftext|>the cat",
+        "roundtrip": true
+      },
+      "aaa": {
+        "ids": [
+          261,
+          97
+        ],
+        "decoded": "aaa",
+        "roundtrip": true
+      }
+    }
+  },
+  "corpus": {
+    "vocab_size": 10000,
+    "merges": 9743,
+    "longest": [
+      {
+        "id": 9190,
+        "bytes": 17,
+        "text": " enthusiastically"
+      },
+      {
+        "id": 7198,
+        "bytes": 15,
+        "text": " accomplishment"
+      },
+      {
+        "id": 8664,
+        "bytes": 15,
+        "text": " disappointment"
+      },
+      {
+        "id": 3318,
+        "bytes": 14,
+        "text": " uncomfortable"
+      },
+      {
+        "id": 3386,
+        "bytes": 14,
+        "text": " compassionate"
+      },
+      {
+        "id": 5110,
+        "bytes": 14,
+        "text": " understanding"
+      },
+      {
+        "id": 6277,
+        "bytes": 14,
+        "text": " neighbourhood"
+      },
+      {
+        "id": 6497,
+        "bytes": 14,
+        "text": " Unfortunately"
+      },
+      {
+        "id": 6920,
+        "bytes": 14,
+        "text": " determination"
+      },
+      {
+        "id": 7787,
+        "bytes": 14,
+        "text": " encouragement"
+      }
+    ],
+    "train_tokens": 21649748,
+    "valid_tokens": 3820891,
+    "train_bytes": 89129048,
+    "valid_bytes": 15727798,
+    "compression": {
+      "train bytes/token": 4.116863069260668,
+      "valid bytes/token": 4.116264504797441
+    },
+    "tokenizer_sha256": "325ac2b4bcd35ee36f68e6da8d1e8d01ad7e28480a08b6ea5eb049f098336af0",
+    "eos_id": 256
+  }
+}

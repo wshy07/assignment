@@ -1,0 +1,43 @@
+{
+  "config": {
+    "vocab": 10000,
+    "d_model": 256,
+    "num_layers": 4,
+    "d_ff": 704,
+    "seq_len": 256
+  },
+  "parameters": 8333568,
+  "flops": {
+    "qkv": 100663296,
+    "attention_scores": 33554432,
+    "weighted_values": 33554432,
+    "output_projection": 33554432,
+    "ffn": 276824064,
+    "lm_head": 1310720000,
+    "per_layer": 478150656,
+    "forward_total": 3223322624
+  },
+  "flops_1024": {
+    "qkv": 402653184,
+    "attention_scores": 536870912,
+    "weighted_values": 536870912,
+    "output_projection": 134217728,
+    "ffn": 1107296256,
+    "lm_head": 5242880000,
+    "per_layer": 2717908992,
+    "forward_total": 16114515968
+  },
+  "gpt2_xl": {
+    "parameters": 2127057600,
+    "flops": {
+      "qkv": 15728640000,
+      "attention_scores": 3355443200,
+      "weighted_values": 3355443200,
+      "output_projection": 5242880000,
+      "ffn": 62914560000,
+      "lm_head": 164682137600,
+      "per_layer": 90596966400,
+      "forward_total": 4513336524800
+    }
+  }
+}
