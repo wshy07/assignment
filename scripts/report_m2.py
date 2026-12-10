@@ -105,7 +105,7 @@ softmax 沿 key 维（最后一维，长度 K）做，是为了让每个 query �
     ["<b>合计</b>", "", f"<b>{PARAMS:,}</b>", "约 8.33M"],
 ], widths=["22%", "20%", "22%", "36%"])}
 <p>一次前向、单条长度 T=256 的序列，逐项矩阵乘 FLOPs（<code>2mnp</code> 规则）：</p>
-{table(["计算", "矩阵形状", "FLOPs", "占比"], [
+{table(["计算（每 block 内）", "矩阵形状", "FLOPs", "占整模型前向"], [
     ["QKV 投影", "3 × [T,D]@[D,D]", f"{QKV:,}", f"{QKV/TOTAL*100:.1f}%"],
     ["注意力分数 QKᵀ", "[H,T,Dh]@[H,Dh,T]", f"{SCORES:,}", f"{SCORES/TOTAL*100:.1f}%"],
     ["对 V 加权", "[H,T,T]@[H,T,Dh]", f"{WEIGHTED:,}", f"{WEIGHTED/TOTAL*100:.1f}%"],

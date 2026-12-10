@@ -105,7 +105,7 @@ E   NameError: name 'adjacent_pairs' is not defined        # naive.py:count_pair
 # 问题 2：配置文件被 Windows 记事本式 UTF-8 BOM 污染
 $ python -m lab_tools.train --config var/bench.json ...
 json.decoder.JSONDecodeError: Unexpected UTF-8 BOM (line 1 column 1)
-# 证据：categories.load_config 用 utf-8 严格读取；PowerShell Set-Content -Encoding utf8 写入 BOM
+# 证据：lab_tools.configuration 用 utf-8 严格读取；PowerShell Set-Content -Encoding utf8 写入 BOM
 # 修复：配置一律用 ASCII / utf-8-no-BOM 写入，之后同一命令正常跑完 10 步基准''')}
 <p>两个问题都不是“把测试改掉”能解决的：第一个是真实的依赖导入错误，第二个是环境/编码问题。
 修复都只改实现或输入文件，没有改动任何测试期望值。</p>

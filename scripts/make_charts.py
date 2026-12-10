@@ -134,8 +134,9 @@ def m5_trial_chart():
     fig, ax = plt.subplots(figsize=(5.4, 3.0))
     for label, points in trials:
         ax.plot(*zip(*points), marker="o", ms=3.5, label=label)
+    ax.set_yscale("log")
     ax.set_xlabel("training tokens")
-    ax.set_ylabel("validation loss")
+    ax.set_ylabel("validation loss (log scale)")
     ax.set_title("M5 exploratory trials (150 steps, prefix of 500-step schedule)")
     ax.legend(frameon=False, fontsize=8)
     fig.savefig(FIG / "m5_trials.png")

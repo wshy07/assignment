@@ -92,7 +92,8 @@ code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.6pt;
        background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
 pre { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.0pt; line-height: 1.45;
       background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3px solid #2563eb;
-      padding: 7pt 9pt; border-radius: 4px; white-space: pre-wrap; word-break: break-word; margin: 6pt 0; }
+      padding: 7pt 9pt; border-radius: 4px; white-space: pre-wrap; word-break: break-word; margin: 6pt 0;
+      page-break-inside: avoid; }
 table { width: 100%; border-collapse: collapse; margin: 7pt 0 10pt 0; font-size: 8.9pt;
         page-break-inside: auto; }
 tr { page-break-inside: avoid; }
