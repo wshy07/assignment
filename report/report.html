@@ -54,7 +54,7 @@ figcaption { font-size: 8.6pt; color: #475569; margin-top: 4pt; }
       <tr><td>课程</td><td>CS336 Language Modeling from Scratch（课程改编五阶段版）</td></tr>
       <tr><td>作业</td><td>Assignment 1: Basics（M1–M5）</td></tr>
       <tr><td>最终代码 commit</td><td><code>a6bbf1e0d5167855af47d9f9940a3a1404102c83</code></td></tr>
-      <tr><td>代码仓库</td><td>本地 Git 仓库 <code>CS336-assignment1-main</code>（按要求未创建远程 GitHub 仓库）</td></tr>
+      <tr><td>代码仓库</td><td><code>https://github.com/wshy07/assignment</code></td></tr>
       <tr><td>运行环境</td><td>Windows 11 · Intel Core i9-14900HX（24 核 / 32 线程）· 15.7 GB RAM<br>
           Python 3.13.5 · PyTorch 2.15.0+cpu · NumPy 2.5.5 · <b>CPU-only（无 CUDA）</b></td></tr>
       <tr><td>完成日期</td><td>2026-12-10</td></tr>
@@ -65,11 +65,11 @@ figcaption { font-size: 8.6pt; color: #475569; margin-top: 4pt; }
 <h2 class="nobreak">目录</h2><div class="toc"><div><b>0</b>&nbsp;&nbsp;交付说明：仓库、提交与文件清单</div><div><b>1</b>&nbsp;&nbsp;M1 文本变成 token：BPE 分词器</div><div class="l2">— 1.1 实现位置</div><div class="l2">— 1.2 正确性验收</div><div class="l2">— 1.3 tiny 语料实验与合并序列</div><div class="l2">— 1.4 关键概念问答</div><div class="l2">— 1.5 10K 词表：规模、耗时与压缩率</div><div class="l2">— 1.6 选做 B 版与 A/B 对照</div><div><b>2</b>&nbsp;&nbsp;M2 token 变成预测：Transformer</div><div class="l2">— 2.1 实现位置</div><div class="l2">— 2.2 正确性验收</div><div class="l2">— 2.3 张量形状</div><div class="l2">— 2.4 理解问答</div><div class="l2">— 2.5 参数量与 FLOPs</div><div><b>3</b>&nbsp;&nbsp;M3 让参数学习：损失与优化器</div><div class="l2">— 3.1 实现位置</div><div class="l2">— 3.2 正确性验收</div><div class="l2">— 3.3 toy 实验</div><div class="l2">— 3.4 理解问答</div><div class="l2">— 3.5 显存估算</div><div><b>4</b>&nbsp;&nbsp;M4 训练并生成</div><div class="l2">— 4.1 实现位置</div><div class="l2">— 4.2 正确性验收</div><div class="l2">— 4.3 短训练实验</div><div class="l2">— 4.4 生成实验</div><div class="l2">— 4.5 排错记录</div><div class="l2">— 4.6 流程理解</div><div><b>5</b>&nbsp;&nbsp;M5 优化研究：受控对照实验</div><div class="l2">— 5.1 假设与计划</div><div class="l2">— 5.2 探索性试跑</div><div class="l2">— 5.3 基线与候选结果</div><div class="l2">— 5.4 曲线与生成比较</div><div class="l2">— 5.5 解释与局限</div><div><b>6</b>&nbsp;&nbsp;原作业 PDF 书面题回答</div><div><b>7</b>&nbsp;&nbsp;复现指南与提交清单</div></div>
 <h2>0&nbsp;&nbsp;交付说明：仓库、提交与文件清单</h2>
 <h3>0.1 仓库与 commit</h3>
-<p>本报告对应本地 Git 仓库（工作目录 <code>C:\Users\Lenovo\Desktop\CS336-assignment1-main</code>）。
-按题目要求，本次没有代为创建 GitHub 远程仓库；把仓库推送到自己的账号后，将地址填入下表即可。</p>
+<p>本报告对应 GitHub 仓库 <code>https://github.com/wshy07/assignment</code>，本地工作目录为
+<code>C:\Users\Lenovo\Desktop\CS336-assignment1-main</code>，代码已推送到该仓库的 <code>main</code> 分支。</p>
 <table>
 <tr><th style="width:26%">项</th><th>值</th></tr>
-<tr><td>仓库（待推送）</td><td><code>https://github.com/&lt;your-account&gt;/cs336-assignment1</code></td></tr>
+<tr><td>仓库</td><td><code>https://github.com/wshy07/assignment</code></td></tr>
 <tr><td>最终代码 commit id</td><td><code>a6bbf1e0d5167855af47d9f9940a3a1404102c83</code></td></tr>
 <tr><td>分支 / 提交</td><td><code>main</code>；按阶段提交 5 次，可配合 tag <code>m1-submission</code> … <code>m5-submission</code>；
     报告 PDF 与生成器在其后的 docs 提交中（不影响代码状态）</td></tr>

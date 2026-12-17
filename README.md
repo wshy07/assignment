@@ -4,6 +4,8 @@
 
 ## 本次作业提交说明（实现与修改清单）
 
+代码仓库：<https://github.com/wshy07/assignment>。
+
 本仓库已按五阶段实验要求完成 M1–M5，并补齐选做的增量 BPE。环境为 Windows 11 + Python 3.13.5 +
 PyTorch 2.15.0+cpu（**CPU-only，无 CUDA**），因此训练规模相对课程示例缩小，具体配置与结果见
 [`report/CS336_Assignment1_Report.pdf`](report/CS336_Assignment1_Report.pdf)。

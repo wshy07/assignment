@@ -15,7 +15,7 @@ def cover(ctx):
       <tr><td>课程</td><td>CS336 Language Modeling from Scratch（课程改编五阶段版）</td></tr>
       <tr><td>作业</td><td>Assignment 1: Basics（M1–M5）</td></tr>
       <tr><td>最终代码 commit</td><td><code>{ctx['commit']}</code></td></tr>
-      <tr><td>代码仓库</td><td>本地 Git 仓库 <code>CS336-assignment1-main</code>（按要求未创建远程 GitHub 仓库）</td></tr>
+      <tr><td>代码仓库</td><td><code>https://github.com/wshy07/assignment</code></td></tr>
       <tr><td>运行环境</td><td>Windows 11 · Intel Core i9-14900HX（24 核 / 32 线程）· 15.7 GB RAM<br>
           Python 3.13.5 · PyTorch 2.15.0+cpu · NumPy 2.5.5 · <b>CPU-only（无 CUDA）</b></td></tr>
       <tr><td>完成日期</td><td>2026-12-10</td></tr>
@@ -81,11 +81,11 @@ def section_delivery(ctx):
     return f"""
 <h2>0&nbsp;&nbsp;交付说明：仓库、提交与文件清单</h2>
 <h3>0.1 仓库与 commit</h3>
-<p>本报告对应本地 Git 仓库（工作目录 <code>C:\\Users\\Lenovo\\Desktop\\CS336-assignment1-main</code>）。
-按题目要求，本次没有代为创建 GitHub 远程仓库；把仓库推送到自己的账号后，将地址填入下表即可。</p>
+<p>本报告对应 GitHub 仓库 <code>https://github.com/wshy07/assignment</code>，本地工作目录为
+<code>C:\\Users\\Lenovo\\Desktop\\CS336-assignment1-main</code>，代码已推送到该仓库的 <code>main</code> 分支。</p>
 <table>
 <tr><th style="width:26%">项</th><th>值</th></tr>
-<tr><td>仓库（待推送）</td><td><code>https://github.com/&lt;your-account&gt;/cs336-assignment1</code></td></tr>
+<tr><td>仓库</td><td><code>https://github.com/wshy07/assignment</code></td></tr>
 <tr><td>最终代码 commit id</td><td><code>{ctx['commit']}</code></td></tr>
 <tr><td>分支 / 提交</td><td><code>main</code>；按阶段提交 5 次，可配合 tag <code>m1-submission</code> … <code>m5-submission</code>；
     报告 PDF 与生成器在其后的 docs 提交中（不影响代码状态）</td></tr>
