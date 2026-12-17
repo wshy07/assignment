@@ -78,50 +78,45 @@ def box(title, html):
 
 
 CSS = """
-@page { size: A4; margin: 17mm 16mm 16mm 16mm; }
+@page { size: A4; margin: 20mm 19mm 18mm 19mm; }
 * { box-sizing: border-box; }
-body { font-family: "Microsoft YaHei", "Segoe UI", sans-serif; font-size: 10.2pt; line-height: 1.62;
-       color: #1b2430; margin: 0; }
-h1 { font-size: 24pt; line-height: 1.25; margin: 0 0 6pt 0; color: #0f2a55; }
-h2 { font-size: 15.5pt; color: #0f2a55; border-bottom: 2px solid #2563eb; padding-bottom: 4pt;
-     margin: 0 0 10pt 0; page-break-before: always; }
+body { font-family: "SimSun", "宋体", serif; font-size: 10.5pt; line-height: 1.58;
+       color: #000; margin: 0; }
+h1 { font-family: "SimHei", "黑体", sans-serif; font-size: 19pt; text-align: center;
+     margin: 0 0 6pt 0; line-height: 1.4; }
+h2 { font-family: "SimHei", "黑体", sans-serif; font-size: 14pt; margin: 0 0 8pt 0;
+     padding-bottom: 2pt; border-bottom: 1px solid #000; page-break-before: always; }
 h2.nobreak { page-break-before: auto; }
-h3 { font-size: 11.8pt; color: #1e3a8a; margin: 14pt 0 5pt 0; page-break-after: avoid; }
-h4 { font-size: 10.6pt; color: #334155; margin: 10pt 0 3pt 0; }
-p { margin: 5pt 0; text-align: justify; }
-ul, ol { margin: 4pt 0 6pt 0; padding-left: 18pt; }
-li { margin: 2pt 0; }
-code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.6pt;
-       background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
-pre { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.0pt; line-height: 1.45;
-      background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3px solid #2563eb;
-      padding: 7pt 9pt; border-radius: 4px; white-space: pre-wrap; word-break: break-word; margin: 6pt 0;
-      page-break-inside: avoid; }
-table { width: 100%; border-collapse: collapse; margin: 7pt 0 10pt 0; font-size: 8.9pt;
+h3 { font-family: "SimHei", "黑体", sans-serif; font-size: 11.5pt; margin: 13pt 0 4pt 0;
+     page-break-after: avoid; }
+h4 { font-family: "SimHei", "黑体", sans-serif; font-size: 10.5pt; margin: 9pt 0 2pt 0; }
+p { margin: 4pt 0; text-align: left; text-indent: 2em; }
+p.noindent, td p, .box p, figcaption, li p, .cover p { text-indent: 0; }
+ul, ol { margin: 4pt 0 6pt 0; padding-left: 20pt; }
+li { margin: 1.5pt 0; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #f2f2f2;
+       padding: 0 2px; }
+pre { font-family: Consolas, "Courier New", monospace; font-size: 8pt; line-height: 1.4;
+      background: #f7f7f7; border: 1px solid #bbb; padding: 5pt 7pt; white-space: pre-wrap;
+      word-break: break-word; margin: 5pt 0; page-break-inside: avoid; }
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 8pt 0; font-size: 9pt;
         page-break-inside: auto; }
 tr { page-break-inside: avoid; }
-th { background: #e8eefb; color: #0f2a55; text-align: left; padding: 4pt 5pt; border: 1px solid #c7d4ee;
-     font-weight: 600; }
-td { padding: 3.5pt 5pt; border: 1px solid #dbe4f3; vertical-align: top; }
-tbody tr:nth-child(even) td { background: #f7f9fd; }
-figure { margin: 9pt 0 12pt 0; text-align: center; page-break-inside: avoid; }
-figure img { max-width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; }
-figcaption { font-size: 8.6pt; color: #475569; margin-top: 4pt; }
-.box { background: #f0f6ff; border: 1px solid #bfd3f5; border-radius: 5px; padding: 7pt 10pt; margin: 8pt 0; }
-.box-title { font-weight: 700; color: #1d4ed8; margin-bottom: 3pt; font-size: 9.6pt; }
-.warn { background: #fff7ed; border-color: #fed7aa; }
-.warn .box-title { color: #c2410c; }
-.cover { height: 252mm; display: flex; flex-direction: column; justify-content: center; }
-.cover .kicker { color: #2563eb; font-weight: 700; letter-spacing: 2px; font-size: 11pt; }
-.cover .sub { font-size: 12.5pt; color: #334155; margin-top: 8pt; }
-.cover .meta { margin-top: 34pt; font-size: 10pt; color: #334155; }
-.cover .meta table { width: 82%; font-size: 9.6pt; }
-.toc { font-size: 10pt; }
-.toc div { margin: 4pt 0; }
-.toc .l2 { padding-left: 16pt; color: #334155; font-size: 9.3pt; }
-.small { font-size: 8.8pt; color: #475569; }
-.tag { display: inline-block; background: #dbeafe; color: #1d4ed8; border-radius: 3px;
-       padding: 0 5px; font-size: 8.4pt; margin-right: 4px; }
+th, td { border: 1px solid #000; padding: 2.5pt 4pt; vertical-align: top; }
+th { background: #e8e8e8; font-weight: 700; text-align: left; }
+figure { margin: 8pt 0 10pt 0; text-align: center; page-break-inside: avoid; }
+figure img { max-width: 100%; }
+figcaption { font-size: 9pt; margin-top: 3pt; }
+.box { background: #fafafa; border: 1px solid #999; padding: 5pt 7pt; margin: 6pt 0; }
+.box-title { font-weight: 700; font-family: "SimHei", "黑体", sans-serif; margin-bottom: 2pt; }
+.small { font-size: 9pt; color: #333; }
+.cover { height: 240mm; display: flex; flex-direction: column; justify-content: center; }
+.cover .sub { text-align: center; font-size: 12pt; margin: 6pt 0; }
+.cover h1 { font-size: 20pt; margin-bottom: 16pt; }
+.cover table { width: 76%; margin: 28pt auto 0 auto; font-size: 10pt; }
+.cover table th, .cover table td { border: none; padding: 3pt 2pt; background: #fff; font-weight: 400; }
+.toc div { margin: 3pt 0; }
+.toc .l2 { padding-left: 18pt; font-size: 9.5pt; }
 """
 
 
@@ -153,7 +148,7 @@ EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
 
 def build():
-    from report_front import cover, section_delivery, toc
+    from report_front import abstract, cover, section_delivery, toc
     from report_m1 import section as m1
     from report_m2 import section as m2
     from report_m3 import section as m3
@@ -165,6 +160,7 @@ def build():
     ctx = load_context()
     parts = [
         cover(ctx),
+        abstract(ctx),
         toc(),
         section_delivery(ctx),
         m1(ctx),

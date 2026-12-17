@@ -1,629 +1,548 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>CS336 Assignment 1 报告</title><style>
-@page { size: A4; margin: 17mm 16mm 16mm 16mm; }
+@page { size: A4; margin: 20mm 19mm 18mm 19mm; }
 * { box-sizing: border-box; }
-body { font-family: "Microsoft YaHei", "Segoe UI", sans-serif; font-size: 10.2pt; line-height: 1.62;
-       color: #1b2430; margin: 0; }
-h1 { font-size: 24pt; line-height: 1.25; margin: 0 0 6pt 0; color: #0f2a55; }
-h2 { font-size: 15.5pt; color: #0f2a55; border-bottom: 2px solid #2563eb; padding-bottom: 4pt;
-     margin: 0 0 10pt 0; page-break-before: always; }
+body { font-family: "SimSun", "宋体", serif; font-size: 10.5pt; line-height: 1.58;
+       color: #000; margin: 0; }
+h1 { font-family: "SimHei", "黑体", sans-serif; font-size: 19pt; text-align: center;
+     margin: 0 0 6pt 0; line-height: 1.4; }
+h2 { font-family: "SimHei", "黑体", sans-serif; font-size: 14pt; margin: 0 0 8pt 0;
+     padding-bottom: 2pt; border-bottom: 1px solid #000; page-break-before: always; }
 h2.nobreak { page-break-before: auto; }
-h3 { font-size: 11.8pt; color: #1e3a8a; margin: 14pt 0 5pt 0; page-break-after: avoid; }
-h4 { font-size: 10.6pt; color: #334155; margin: 10pt 0 3pt 0; }
-p { margin: 5pt 0; text-align: justify; }
-ul, ol { margin: 4pt 0 6pt 0; padding-left: 18pt; }
-li { margin: 2pt 0; }
-code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.6pt;
-       background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
-pre { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.0pt; line-height: 1.45;
-      background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3px solid #2563eb;
-      padding: 7pt 9pt; border-radius: 4px; white-space: pre-wrap; word-break: break-word; margin: 6pt 0;
-      page-break-inside: avoid; }
-table { width: 100%; border-collapse: collapse; margin: 7pt 0 10pt 0; font-size: 8.9pt;
+h3 { font-family: "SimHei", "黑体", sans-serif; font-size: 11.5pt; margin: 13pt 0 4pt 0;
+     page-break-after: avoid; }
+h4 { font-family: "SimHei", "黑体", sans-serif; font-size: 10.5pt; margin: 9pt 0 2pt 0; }
+p { margin: 4pt 0; text-align: left; text-indent: 2em; }
+p.noindent, td p, .box p, figcaption, li p, .cover p { text-indent: 0; }
+ul, ol { margin: 4pt 0 6pt 0; padding-left: 20pt; }
+li { margin: 1.5pt 0; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #f2f2f2;
+       padding: 0 2px; }
+pre { font-family: Consolas, "Courier New", monospace; font-size: 8pt; line-height: 1.4;
+      background: #f7f7f7; border: 1px solid #bbb; padding: 5pt 7pt; white-space: pre-wrap;
+      word-break: break-word; margin: 5pt 0; page-break-inside: avoid; }
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 8pt 0; font-size: 9pt;
         page-break-inside: auto; }
 tr { page-break-inside: avoid; }
-th { background: #e8eefb; color: #0f2a55; text-align: left; padding: 4pt 5pt; border: 1px solid #c7d4ee;
-     font-weight: 600; }
-td { padding: 3.5pt 5pt; border: 1px solid #dbe4f3; vertical-align: top; }
-tbody tr:nth-child(even) td { background: #f7f9fd; }
-figure { margin: 9pt 0 12pt 0; text-align: center; page-break-inside: avoid; }
-figure img { max-width: 100%; border: 1px solid #e2e8f0; border-radius: 4px; }
-figcaption { font-size: 8.6pt; color: #475569; margin-top: 4pt; }
-.box { background: #f0f6ff; border: 1px solid #bfd3f5; border-radius: 5px; padding: 7pt 10pt; margin: 8pt 0; }
-.box-title { font-weight: 700; color: #1d4ed8; margin-bottom: 3pt; font-size: 9.6pt; }
-.warn { background: #fff7ed; border-color: #fed7aa; }
-.warn .box-title { color: #c2410c; }
-.cover { height: 252mm; display: flex; flex-direction: column; justify-content: center; }
-.cover .kicker { color: #2563eb; font-weight: 700; letter-spacing: 2px; font-size: 11pt; }
-.cover .sub { font-size: 12.5pt; color: #334155; margin-top: 8pt; }
-.cover .meta { margin-top: 34pt; font-size: 10pt; color: #334155; }
-.cover .meta table { width: 82%; font-size: 9.6pt; }
-.toc { font-size: 10pt; }
-.toc div { margin: 4pt 0; }
-.toc .l2 { padding-left: 16pt; color: #334155; font-size: 9.3pt; }
-.small { font-size: 8.8pt; color: #475569; }
-.tag { display: inline-block; background: #dbeafe; color: #1d4ed8; border-radius: 3px;
-       padding: 0 5px; font-size: 8.4pt; margin-right: 4px; }
+th, td { border: 1px solid #000; padding: 2.5pt 4pt; vertical-align: top; }
+th { background: #e8e8e8; font-weight: 700; text-align: left; }
+figure { margin: 8pt 0 10pt 0; text-align: center; page-break-inside: avoid; }
+figure img { max-width: 100%; }
+figcaption { font-size: 9pt; margin-top: 3pt; }
+.box { background: #fafafa; border: 1px solid #999; padding: 5pt 7pt; margin: 6pt 0; }
+.box-title { font-weight: 700; font-family: "SimHei", "黑体", sans-serif; margin-bottom: 2pt; }
+.small { font-size: 9pt; color: #333; }
+.cover { height: 240mm; display: flex; flex-direction: column; justify-content: center; }
+.cover .sub { text-align: center; font-size: 12pt; margin: 6pt 0; }
+.cover h1 { font-size: 20pt; margin-bottom: 16pt; }
+.cover table { width: 76%; margin: 28pt auto 0 auto; font-size: 10pt; }
+.cover table th, .cover table td { border: none; padding: 3pt 2pt; background: #fff; font-weight: 400; }
+.toc div { margin: 3pt 0; }
+.toc .l2 { padding-left: 18pt; font-size: 9.5pt; }
 </style></head><body>
 <div class="cover">
-  <div class="kicker">STANFORD CS336 · ASSIGNMENT 1（基础）</div>
-  <h1>从分词器到语言模型：<br>五阶段实现、训练与优化研究报告</h1>
-  <div class="sub">BPE Tokenizer · Transformer LM · Cross-Entropy &amp; AdamW · Training &amp; Sampling · Controlled Experiments</div>
-  <div class="meta">
-    <table>
-      <tr><th>项目</th><th>内容</th></tr>
-      <tr><td>课程</td><td>CS336 Language Modeling from Scratch（课程改编五阶段版）</td></tr>
-      <tr><td>作业</td><td>Assignment 1: Basics（M1–M5）</td></tr>
-      <tr><td>最终代码 commit</td><td><code>a6bbf1e0d5167855af47d9f9940a3a1404102c83</code></td></tr>
-      <tr><td>代码仓库</td><td><code>https://github.com/wshy07/assignment</code></td></tr>
-      <tr><td>运行环境</td><td>Windows 11 · Intel Core i9-14900HX（24 核 / 32 线程）· 15.7 GB RAM<br>
-          Python 3.13.5 · PyTorch 2.15.0+cpu · NumPy 2.5.5 · <b>CPU-only（无 CUDA）</b></td></tr>
-      <tr><td>完成日期</td><td>2026-12-10</td></tr>
-    </table>
-  </div>
+  <div class="sub">CS336 作业 1（基础）：构建 Transformer 语言模型</div>
+  <h1>从 BPE 分词器到 Transformer 语言模型<br>的实现与实验报告</h1>
+  <table>
+    <tr><td>姓名</td><td>________________</td></tr>
+    <tr><td>学号</td><td>________________</td></tr>
+    <tr><td>日期</td><td>2026-12-10</td></tr>
+    <tr><td>代码仓库</td><td>https://github.com/wshy07/assignment</td></tr>
+    <tr><td>最终代码 commit</td><td><code>a6bbf1e0d5167855af47d9f9940a3a1404102c83</code></td></tr>
+    <tr><td>运行环境</td><td>Windows 11，Python 3.13.5，PyTorch 2.15.0+cpu（没有 GPU）</td></tr>
+  </table>
 </div>
 <div style="page-break-after: always"></div>
-<h2 class="nobreak">目录</h2><div class="toc"><div><b>0</b>&nbsp;&nbsp;交付说明：仓库、提交与文件清单</div><div><b>1</b>&nbsp;&nbsp;M1 文本变成 token：BPE 分词器</div><div class="l2">— 1.1 实现位置</div><div class="l2">— 1.2 正确性验收</div><div class="l2">— 1.3 tiny 语料实验与合并序列</div><div class="l2">— 1.4 关键概念问答</div><div class="l2">— 1.5 10K 词表：规模、耗时与压缩率</div><div class="l2">— 1.6 选做 B 版与 A/B 对照</div><div><b>2</b>&nbsp;&nbsp;M2 token 变成预测：Transformer</div><div class="l2">— 2.1 实现位置</div><div class="l2">— 2.2 正确性验收</div><div class="l2">— 2.3 张量形状</div><div class="l2">— 2.4 理解问答</div><div class="l2">— 2.5 参数量与 FLOPs</div><div><b>3</b>&nbsp;&nbsp;M3 让参数学习：损失与优化器</div><div class="l2">— 3.1 实现位置</div><div class="l2">— 3.2 正确性验收</div><div class="l2">— 3.3 toy 实验</div><div class="l2">— 3.4 理解问答</div><div class="l2">— 3.5 显存估算</div><div><b>4</b>&nbsp;&nbsp;M4 训练并生成</div><div class="l2">— 4.1 实现位置</div><div class="l2">— 4.2 正确性验收</div><div class="l2">— 4.3 短训练实验</div><div class="l2">— 4.4 生成实验</div><div class="l2">— 4.5 排错记录</div><div class="l2">— 4.6 流程理解</div><div><b>5</b>&nbsp;&nbsp;M5 优化研究：受控对照实验</div><div class="l2">— 5.1 假设与计划</div><div class="l2">— 5.2 探索性试跑</div><div class="l2">— 5.3 基线与候选结果</div><div class="l2">— 5.4 曲线与生成比较</div><div class="l2">— 5.5 解释与局限</div><div><b>6</b>&nbsp;&nbsp;原作业 PDF 书面题回答</div><div><b>7</b>&nbsp;&nbsp;复现指南与提交清单</div></div>
-<h2>0&nbsp;&nbsp;交付说明：仓库、提交与文件清单</h2>
-<h3>0.1 仓库与 commit</h3>
-<p>本报告对应 GitHub 仓库 <code>https://github.com/wshy07/assignment</code>，本地工作目录为
-<code>C:\Users\Lenovo\Desktop\CS336-assignment1-main</code>，代码已推送到该仓库的 <code>main</code> 分支。</p>
-<table>
-<tr><th style="width:26%">项</th><th>值</th></tr>
-<tr><td>仓库</td><td><code>https://github.com/wshy07/assignment</code></td></tr>
-<tr><td>最终代码 commit id</td><td><code>a6bbf1e0d5167855af47d9f9940a3a1404102c83</code></td></tr>
-<tr><td>分支 / 提交</td><td><code>main</code>；按阶段提交 5 次，可配合 tag <code>m1-submission</code> … <code>m5-submission</code>；
-    报告 PDF 与生成器在其后的 docs 提交中（不影响代码状态）</td></tr>
-<tr><td>README 说明</td><td>仓库 <code>README.md</code> 的“本次作业修改说明”一节逐条列出新增/修改文件</td></tr>
-</table>
-<p class="small">说明：<code>var/</code>（运行产物、checkpoint、数据）被 <code>.gitignore</code> 忽略；
-报告所需的少量结果 JSON 复制在 <code>report/data/</code> 中随仓库提交。</p>
 
-<h3>0.2 新增与修改的代码文件</h3>
-<table class=""><colgroup><col style="width:31%"><col style="width:12%"><col style="width:57%"></colgroup><thead><tr><th>文件</th><th>类型</th><th>内容</th></tr></thead><tbody><tr><td><code>tokenizer_lab_code/naive.py</code></td><td>修改</td><td>A1 加权 pair 计数、A2 tie-break 选 pair、A3 非重叠合并、A4 登记合并</td></tr><tr><td><code>tokenizer_lab_code/tokenizer.py</code></td><td>修改</td><td>C1 按 merge rank 编码 pre-token、C2 拼接 bytes 后 UTF-8 解码</td></tr><tr><td><code>tokenizer_lab_code/incremental.py</code></td><td>修改（选做）</td><td>B1 pair→word 索引、B2 局部计数更新、B3 索引增量维护</td></tr><tr><td><code>transformer_lab_code/layers.py</code></td><td>修改</td><td>T1 Linear（含截断正态初始化）、T2 Embedding、T3 RMSNorm、T4 SiLU、T5 SwiGLU、T6 softmax</td></tr><tr><td><code>transformer_lab_code/attention.py</code></td><td>修改</td><td>T7 scaled dot-product attention、T8 RoPE、T9 causal mask</td></tr><tr><td><code>transformer_lab_code/model.py</code></td><td>修改</td><td>T10 pre-norm 残差块、T11 TransformerLM 完整前向</td></tr><tr><td><code>training_lab_code/losses.py</code></td><td>修改</td><td>O1 数值稳定交叉熵（log-sum-exp）</td></tr><tr><td><code>training_lab_code/optimizer.py</code></td><td>修改</td><td>O2 AdamW 一/二阶矩、O3 参数更新、O4 warmup+cosine、O5 全局梯度裁剪</td></tr><tr><td><code>training_lab_code/data.py</code></td><td>修改</td><td>S1 next-token 窗口采样</td></tr><tr><td><code>training_lab_code/student.py</code></td><td>修改</td><td>S2 梯度累积训练一步、S3 按 token 数加权的验证损失</td></tr><tr><td><code>generation_lab_code/sampling.py</code></td><td>修改</td><td>G1 取最后位置 logits、G2 temperature softmax、G3 top-p nucleus</td></tr><tr><td><code>configs/m4_pilot_cpu.json</code></td><td>新增</td><td>M4 CPU pilot 配置（500 步 × 8192 token）</td></tr><tr><td><code>configs/m5_baseline_cpu.json</code></td><td>新增</td><td>M5 基线配置</td></tr><tr><td><code>configs/m5_candidate_cpu.json</code></td><td>新增</td><td>M5 候选配置（只改动被检验的变量）</td></tr><tr><td><code>configs/m5_trial_*.json</code></td><td>新增</td><td>M5 探索性试跑配置（150 步，500 步日程前缀）</td></tr><tr><td><code>scripts/prepare_corpus.py</code></td><td>新增</td><td>下载并切分 TinyStories 语料</td></tr><tr><td><code>scripts/m1_stats.py</code></td><td>新增</td><td>汇总 M1 合并序列、最长 token、压缩率</td></tr><tr><td><code>scripts/m2_resources.py</code></td><td>新增</td><td>计算参数量与逐项 FLOPs</td></tr><tr><td><code>scripts/m5_trials.py</code></td><td>新增</td><td>运行并汇总 M5 探索性试跑</td></tr><tr><td><code>scripts/make_charts.py</code></td><td>新增</td><td>从 metrics.jsonl 生成报告图</td></tr><tr><td><code>scripts/build_report.py</code></td><td>新增</td><td>组装 HTML 并调用 Edge 打印 PDF</td></tr><tr><td><code>scripts/report_*.py</code></td><td>新增</td><td>报告各章节内容生成器</td></tr><tr><td><code>README.md</code></td><td>修改</td><td>新增“本次作业修改说明”一节，列出上述文件</td></tr><tr><td><code>.gitignore</code></td><td>修改</td><td>忽略 data/ 与本地环境</td></tr></tbody></table>
+<h2 class="nobreak">摘要</h2>
+<p>这份报告记录了我完成 CS336 作业 1 五个阶段的过程：先训练 byte-level BPE 分词器，再写 Transformer
+的各层和完整模型，然后是交叉熵、AdamW、学习率日程和梯度裁剪，接着把训练循环、断点恢复和采样接起来，
+最后做了一组学习率对照实验。我的电脑没有 CUDA，所有实验都在 CPU 上完成，因此训练规模比作业 PDF 里
+建议的小：模型是 8.33M 参数、上下文长度 256，正式对照各训练了 4,096,000 个 token。</p>
+<p>所有代码在 <code>https://github.com/wshy07/assignment</code>，最终代码 commit 是
+<code>a6bbf1e0d5167855af47d9f9940a3a1404102c83</code>。M1–M5 的代码验收分别通过了 49 / 68 / 77 / 86 / 91 项测试，M4、M5 的实验清单也用课程
+的 <code>--submission</code> 检查通过。报告里所有 loss、耗时和生成文本都来自本机的真实运行记录
+（<code>var/</code> 下的 <code>metrics.jsonl</code>、<code>summary.json</code> 等），没有照抄课程示例的数值。</p>
+<div style="margin-top:16pt;font-family:SimHei,'黑体',sans-serif;font-size:12pt;font-weight:700">目录</div><div class="toc"><div>1. 我做了什么：环境、代码和测试</div><div>2. BPE 分词器</div><div class="l2">2.1 代码位置</div><div class="l2">2.2 测试</div><div class="l2">2.3 tiny 语料上的合并</div><div class="l2">2.4 中文、emoji 和特殊 token</div><div class="l2">2.5 10K 词表和压缩率</div><div class="l2">2.6 选做的 B 版</div><div>3. Transformer 模型</div><div class="l2">3.1 代码位置</div><div class="l2">3.2 测试</div><div class="l2">3.3 形状</div><div class="l2">3.4 几个理解问题</div><div class="l2">3.5 参数量和 FLOPs</div><div>4. 损失、优化器和日程</div><div class="l2">4.1 代码位置</div><div class="l2">4.2 测试</div><div class="l2">4.3 数值检查</div><div class="l2">4.4 toy 实验</div><div class="l2">4.5 问题回答</div><div class="l2">4.6 显存估算</div><div>5. 训练、恢复和生成</div><div class="l2">5.1 代码位置</div><div class="l2">5.2 测试</div><div class="l2">5.3 短训练</div><div class="l2">5.4 生成</div><div class="l2">5.5 我踩过的坑</div><div class="l2">5.6 一段训练代码</div><div>6. 我做的优化实验</div><div class="l2">6.1 想验证什么</div><div class="l2">6.2 先做试跑</div><div class="l2">6.3 正式对比</div><div class="l2">6.4 曲线和生成</div><div class="l2">6.5 结论和不足</div><div>7. 原 PDF 的书面题</div><div>8. 怎么复现和小结</div></div>
+<h2>1&nbsp;&nbsp;我做了什么：环境、代码和测试</h2>
+<p>这一节先把整体情况说清楚，后面的章节再按阶段展开。课程平台的数据目录这次没有发放，所以数据是我自己
+准备的：用 M1 训练出来的 10K 词表，把 TinyStoriesV2-GPT4 的前 100 MB 编码成了
+<code>cs336-course-data-v1</code> 格式（train 21,649,748 token，valid 3,820,891 token）。
+这一步有个副作用要提前说明：因为数据、词表都和课程统一数据不同，我这里的 loss 不能和平台排行榜直接比。</p>
 
-<h3>0.3 环境与可复现性</h3>
-<p>本机没有可用的 CUDA 设备（<code>torch.cuda.is_available() == False</code>），因此全部实验在 CPU 上完成。
-所有配置中的 <code>cpu_threads = 16</code>（试跑为 8），精度固定为 fp32；课程框架的 BF16 autocast 分支未使用。
-训练规模据此缩小，报告中的每一个数字都来自本机实际运行，未复制课程示例值。</p>
+<h3>1.1 环境</h3>
 <pre>python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
-# 2.15.0+cpu False
-python -m lab_tools.check m1   # 49 passed
-python -m lab_tools.check m2   # 68 passed
-python -m lab_tools.check m3   # 77 passed
-python -m lab_tools.check m4   # 86 passed
-python -m lab_tools.check m5   # 设施测试 + 提交清单检查</pre>
+# 2.15.0+cpu False</pre>
+<p>机器是 Windows 11，i9-14900HX（24 核 32 线程），16 GB 内存，没有可用的 CUDA。训练时我把线程数设成
+16（试跑是 8），精度统一用 fp32，框架里的 BF16 autocast 分支没有用到。模型和数据规模也因此缩小了，
+具体配置在每一节都写了。</p>
 
-<h2>1&nbsp;&nbsp;M1 文本变成 token：BPE 分词器</h2>
-<p>本阶段把任意 Unicode 文本表示为 UTF-8 字节序列，在字节序列上训练 byte-level BPE，并用训练得到的合并规则编码新文本。
-必做为 A1–A4（训练）与 C1–C2（编码/解码），选做 B1–B3（增量训练）。</p>
+<h3>1.2 我改的文件</h3>
+<table class=""><colgroup><col style="width:34%"><col style="width:12%"><col style="width:54%"></colgroup><thead><tr><th>文件</th><th>类型</th><th>内容</th></tr></thead><tbody><tr><td><code>tokenizer_lab_code/naive.py</code></td><td>改</td><td>A1 加权 pair 计数、A2 选 pair、A3 非重叠合并、A4 登记合并</td></tr><tr><td><code>tokenizer_lab_code/tokenizer.py</code></td><td>改</td><td>C1 按 merge rank 编码、C2 拼 bytes 后解码</td></tr><tr><td><code>tokenizer_lab_code/incremental.py</code></td><td>改（选做）</td><td>B1 索引、B2 局部计数、B3 增量更新</td></tr><tr><td><code>transformer_lab_code/layers.py</code></td><td>改</td><td>T1–T6：Linear、Embedding、RMSNorm、SiLU、SwiGLU、softmax</td></tr><tr><td><code>transformer_lab_code/attention.py</code></td><td>改</td><td>T7–T9：scaled dot-product attention、RoPE、因果 mask</td></tr><tr><td><code>transformer_lab_code/model.py</code></td><td>改</td><td>T10/T11：TransformerBlock 和 TransformerLM 的前向</td></tr><tr><td><code>training_lab_code/losses.py</code></td><td>改</td><td>O1：交叉熵</td></tr><tr><td><code>training_lab_code/optimizer.py</code></td><td>改</td><td>O2–O5：AdamW、cosine 日程、梯度裁剪</td></tr><tr><td><code>training_lab_code/data.py</code></td><td>改</td><td>S1：next-token 采样</td></tr><tr><td><code>training_lab_code/student.py</code></td><td>改</td><td>S2/S3：训练一步、加权验证损失</td></tr><tr><td><code>generation_lab_code/sampling.py</code></td><td>改</td><td>G1–G3：最后位置 logits、温度、top-p</td></tr><tr><td><code>configs/m4_pilot_cpu.json</code></td><td>新增</td><td>M4 CPU 短训练配置</td></tr><tr><td><code>configs/m5_*_cpu.json、m5_trial_*.json</code></td><td>新增</td><td>M5 基线和四个试跑的配置</td></tr><tr><td><code>scripts/</code></td><td>新增</td><td>数据准备、统计、画图、报告生成脚本</td></tr><tr><td><code>report/</code></td><td>新增</td><td>本报告 PDF、图和中间数据</td></tr><tr><td><code>README.md</code></td><td>改</td><td>加了一节说明改了哪些文件</td></tr><tr><td><code>.gitignore</code></td><td>改</td><td>忽略 data/ 等大文件</td></tr></tbody></table>
+<p>测试、<code>lab_tools</code> 和 <code>tests/adapters.py</code> 我都没有动。</p>
 
-<h3>1.1 实现位置</h3>
-<table class=""><colgroup><col style="width:6%"><col style="width:34%"><col style="width:60%"></colgroup><thead><tr><th>TODO</th><th>文件:函数</th><th>算法要点</th></tr></thead><tbody><tr><td>A1</td><td><code>tokenizer_lab_code/naive.py:count_pairs</code></td><td>对每个 pre-token 取相邻 pair（重叠也计数），乘以该 pre-token 的语料频次后累加；不跨 pre-token 统计。</td></tr><tr><td>A2</td><td><code>naive.py:select_pair</code></td><td>在所有正频次 pair 中取 <code>max(count, pair)</code>：先比频次，平局时按 bytes 元组字典序取较大者。</td></tr><tr><td>A3</td><td><code>naive.py:merge_sequence</code></td><td>从左到右扫描，命中 pair 即拼接并跳过两个 token；因此 <code>aaa</code> 得到 <code>(aa, a)</code>。</td></tr><tr><td>A4</td><td><code>naive.py:record_merge</code></td><td>向 <code>merges</code> 追加当前 pair，并调用 <code>result.register_token(pair[0]+pair[1])</code> 分配/复用 ID。</td></tr><tr><td>B1</td><td><code>tokenizer_lab_code/incremental.py:build_index</code></td><td>构建 pair → 包含该 pair 的 word_id 集合的倒排索引。</td></tr><tr><td>B2</td><td><code>incremental.py:update_counts</code></td><td>按 (after−before)×frequency 局部更新全局 pair 计数，删除归零项。</td></tr><tr><td>B3</td><td><code>incremental.py:update_index</code></td><td>只增删该 word 的索引项：仍存在保留、消失删除、新增加入，清理空集合。</td></tr><tr><td>C1</td><td><code>tokenizer_lab_code/tokenizer.py:encode_pretoken</code></td><td>把 bytes 拆成单字节 token，反复在所有相邻 pair 中取训练 rank 最小者合并，直到无可合并，再查 bytes→ID。</td></tr><tr><td>C2</td><td><code>tokenizer.py:decode</code></td><td>按 ID 取 bytes 后<b>整体拼接</b>，最后统一 <code>decode('utf-8', errors='replace')</code>；未知 ID 抛 KeyError。</td></tr></tbody></table>
-<p class="small">对应 PDF 接口：<code>train_bpe(input_path, vocab_size, special_tokens)</code>、
-<code>Tokenizer(vocab, merges, special_tokens)</code>、<code>Tokenizer.from_files</code>、<code>encode</code>、<code>encode_iterable</code>、<code>decode</code>。
-教师提供的训练调度、预分词、序列化没有改动。</p>
+<h3>1.3 测试结果</h3>
+<table class=""><colgroup><col style="width:10%"><col style="width:66%"><col style="width:24%"></colgroup><thead><tr><th>阶段</th><th>命令</th><th>结果</th></tr></thead><tbody><tr><td>M1</td><td><code>python -m lab_tools.check m1</code></td><td>49 passed</td></tr><tr><td>M2</td><td><code>python -m lab_tools.check m2</code></td><td>68 passed</td></tr><tr><td>M3</td><td><code>python -m lab_tools.check m3</code></td><td>77 passed</td></tr><tr><td>M4</td><td><code>python -m lab_tools.check m4</code></td><td>86 passed</td></tr><tr><td>M4 实验</td><td><code>check m4 --submission var/m4_submission/submission.json</code></td><td>通过</td></tr><tr><td>M5</td><td><code>python -m lab_tools.check m5</code></td><td>91 passed</td></tr><tr><td>M5 实验</td><td><code>check m5 --submission var/m5_submission/submission.json</code></td><td>通过</td></tr></tbody></table>
+<p>M1 到 M4 的测试包含原作业的数值快照，所以除了自己写的单元测试，模型各层的数值也一起对过了。
+M4/M5 的 <code>--submission</code> 检查会核对实验清单里的文件、曲线、token 数和数据身份是否一致。</p>
 
-<h3>1.2 正确性验收</h3>
+<h2>2&nbsp;&nbsp;BPE 分词器</h2>
+<p>这一阶段要把文本变成 token。我按 PDF 橙黄色框的接口，在 <code>naive.py</code> 里补了 A1–A4 的训练循环，
+在 <code>tokenizer.py</code> 里补了 C1–C2 的编解码，另外把选做的 B 版 <code>incremental.py</code> 也写了。
+下面先列我改的地方，再回答几个问题，最后是 tiny 语料和 10K 词表的实验。</p>
+
+<h3>2.1 代码位置</h3>
+<table class=""><colgroup><col style="width:7%"><col style="width:30%"><col style="width:63%"></colgroup><thead><tr><th>TODO</th><th>文件 / 函数</th><th>我写的部分</th></tr></thead><tbody><tr><td>A1</td><td><code>naive.py:count_pairs</code></td><td>对每个 pre-token 数相邻 pair（重叠位置也算），再乘以这个词在语料里的频次，最后汇总。</td></tr><tr><td>A2</td><td><code>naive.py:select_pair</code></td><td>在所有正频次的 pair 里取频次最大的；频次一样时按 bytes 元组的字典序取较大的那个。</td></tr><tr><td>A3</td><td><code>naive.py:merge_sequence</code></td><td>从左往右扫，碰到指定 pair 就拼起来并跳过第二个 token，保证不重叠。</td></tr><tr><td>A4</td><td><code>naive.py:record_merge</code></td><td>把当前 pair 追加到 merges，并用 <code>result.register_token</code> 登记合并后的 bytes。</td></tr><tr><td>B1</td><td><code>incremental.py:build_index</code></td><td>建一个 pair → 哪些 word 含有它的索引。</td></tr><tr><td>B2</td><td><code>incremental.py:update_counts</code></td><td>按合并前后的差值乘频次，局部更新全局计数。</td></tr><tr><td>B3</td><td><code>incremental.py:update_index</code></td><td>只改这个 word 相关的索引项，空了就删掉。</td></tr><tr><td>C1</td><td><code>tokenizer.py:encode_pretoken</code></td><td>把 bytes 拆成单字节，反复在所有相邻 pair 里找训练时 rank 最小的合并，直到不能合为止，再查 ID。</td></tr><tr><td>C2</td><td><code>tokenizer.py:decode</code></td><td>按 ID 取 bytes，先全部拼起来，再统一按 UTF-8 解码（errors='replace'）。</td></tr></tbody></table>
+
+<h3>2.2 测试</h3>
 <pre>$ python -m lab_tools.check m1
-tokenizer_lab_tests/test_support.py .................  [设施]
-tokenizer_lab_tests/test_naive.py ..........           [A1–A4]
-tokenizer_lab_tests/test_tokenizer.py ...........      [C1–C2]
+...
+tokenizer_lab_tests/test_naive.py ..........           [A1-A4]
+tokenizer_lab_tests/test_tokenizer.py ...........      [C1-C2]
 tokenizer_lab_tests/test_file_support.py ...           [双文件读写]
-tokenizer_lab_tests/test_pdf_interface.py .            [train→save→from_files→encode/decode]
+tokenizer_lab_tests/test_pdf_interface.py .            [train -> save -> from_files -> encode/decode]
 ============================= 49 passed in 0.68s ==============================</pre>
-<p>除单元测试外，还做了 PDF 端到端检查：在 <code>tokenizer_lab_data/tiny.txt</code> 上训练 280 词表 → 用
-<code>save_vocab_merges</code> 写双文件 → <code>Tokenizer.from_files</code> 读回 → 对中文/emoji/特殊 token 编码解码，全部 roundtrip 成功（见 1.3）。
-A/B 两版在同一份缓存上逐轮核对 pair、频次与最终 vocab/merges 完全一致（见 1.6）。</p>
+<p>除了这些单元测试，我还手动跑了一遍完整流程：在 <code>tiny.txt</code> 上训练 280 词表，用
+<code>save_vocab_merges</code> 存成两个文件，再用 <code>Tokenizer.from_files</code> 读回来编码、解码。
+中文、emoji、特殊 token 都试了，结果放在 2.4 节。</p>
 
-<h3>1.3 tiny 语料实验与合并序列</h3>
-<p>语料 <code>tokenizer_lab_data/tiny.txt</code>（264 字节，58 个 pre-token、31 个唯一 pre-token），目标词表 280，
-特殊 token 为 <code>&lt;|endoftext|&gt;</code>。最终词表恰好 280 = 256 个基础字节 + 1 个特殊 token + <b>23 次合并</b>，
-共 23 条合并规则：</p>
+<h3>2.3 tiny 语料上的合并</h3>
+<p><code>tiny.txt</code> 只有 264 字节、58 个 pre-token（31 个不同的）。目标词表 280，特殊 token 是
+<code>&lt;|endoftext|&gt;</code>。最后词表是 280 = 256 个单字节 + 1 个特殊 token + 23 次合并，23 条合并规则如下：</p>
 <table class=""><colgroup><col style="width:8%"><col style="width:42%"><col style="width:50%"></colgroup><thead><tr><th>rank</th><th>合并后的 bytes（hex）</th><th>可读形式</th></tr></thead><tbody><tr><td>0</td><td><code>6865</code></td><td><code>'he'</code></td></tr><tr><td>1</td><td><code>746865</code></td><td><code>'the'</code></td></tr><tr><td>2</td><td><code>616e</code></td><td><code>'an'</code></td></tr><tr><td>3</td><td><code>6174</code></td><td><code>'at'</code></td></tr><tr><td>4</td><td><code>6161</code></td><td><code>'aa'</code></td></tr><tr><td>5</td><td><code>20746865</code></td><td><code>' the'</code></td></tr><tr><td>6</td><td><code>efbc</code></td><td><code>'（UTF-8 字节片段）'</code></td></tr><tr><td>7</td><td><code>6c6f</code></td><td><code>'lo'</code></td></tr><tr><td>8</td><td><code>6c6c6f</code></td><td><code>'llo'</code></td></tr><tr><td>9</td><td><code>68656c6c6f</code></td><td><code>'hello'</code></td></tr><tr><td>10</td><td><code>636174</code></td><td><code>'cat'</code></td></tr><tr><td>11</td><td><code>62616e</code></td><td><code>'ban'</code></td></tr><tr><td>12</td><td><code>616e61</code></td><td><code>'ana'</code></td></tr><tr><td>13</td><td><code>2077</code></td><td><code>' w'</code></td></tr><tr><td>14</td><td><code>20636174</code></td><td><code>' cat'</code></td></tr><tr><td>15</td><td><code>2062616e</code></td><td><code>' ban'</code></td></tr><tr><td>16</td><td><code>efbc8c</code></td><td><code>'，'</code></td></tr><tr><td>17</td><td><code>e5a5</code></td><td><code>'（UTF-8 字节片段）'</code></td></tr><tr><td>18</td><td><code>e5a5bd</code></td><td><code>'好'</code></td></tr><tr><td>19</td><td><code>e4bd</code></td><td><code>'（UTF-8 字节片段）'</code></td></tr><tr><td>20</td><td><code>e4bda0</code></td><td><code>'你'</code></td></tr><tr><td>21</td><td><code>e4bda0e5a5bd</code></td><td><code>'你好'</code></td></tr><tr><td>22</td><td><code>726c</code></td><td><code>'rl'</code></td></tr></tbody></table>
-<p>可以看到合并是从高频 ASCII 片段开始（<code>he → the → an → at → aa → " the"</code>），随后出现中文“你好”和全角逗号的字节合并，
-最后是 <code>rl</code>。rank 越小的规则越先被学出来，编码时优先级越高。</p>
+<p>可以看出前几条都在合并常见的英文片段（<code>he</code>、<code>the</code>、<code>an</code>、<code>at</code>），
+后面才有中文“你好”和全角逗号的字节合并，最后一条是 <code>rl</code>。rank 越小说明学得越早，编码的时候优先级越高。</p>
 
-<h4>中文、emoji 与特殊 token 的实际编码记录</h4>
-<table class=""><colgroup><col style="width:26%"><col style="width:34%"><col style="width:28%"><col style="width:8%"></colgroup><thead><tr><th>输入文本</th><th>token IDs</th><th>decode 结果</th><th>roundtrip</th></tr></thead><tbody><tr><td><code>'你好，world！'</code></td><td><code>[278, 273, 119, 111, 279, 100, 263, 129]</code></td><td><code>'你好，world！'</code></td><td>✅</td></tr><tr><td><code>'once upon a time 🙂'</code></td><td><code>[111, 110, 99, 101, 32, 117, 112, 111, 110, 32, 97, 32, 116, 105, 109, 101, 32, 240, 159, 153, 130]</code></td><td><code>'once upon a time 🙂'</code></td><td>✅</td></tr><tr><td><code>'<|endoftext|>the cat'</code></td><td><code>[256, 258, 271]</code></td><td><code>'<|endoftext|>the cat'</code></td><td>✅</td></tr><tr><td><code>'aaa'</code></td><td><code>[261, 97]</code></td><td><code>'aaa'</code></td><td>✅</td></tr></tbody></table>
+<h4>问：<code>aaa</code> 的统计次数和合并结果为什么不一样？</h4>
+<p>统计时看的是所有相邻位置：<code>aaa</code> 有两个 <code>aa</code> 位置，如果这个词频次是 3，计数就是 2×3=6。
+但一轮合并必须不重叠：从左往右合并第一个 <code>aa</code> 后，第二个 <code>a</code> 前面的位置已经被用掉了，
+所以结果是 <code>(aa, a)</code>，不会变成 <code>(a, aa)</code> 或 <code>(aaa)</code>。一个是“有多少次机会”，
+一个是“这一轮实际合并掉哪些位置”。</p>
+
+<h4>问：频次相同的时候怎么选？为什么不能按拼接后的 bytes 比？</h4>
+<p>我按 pair 的 bytes 元组字典序取较大的。比如 <code>(b'a', b'zz')</code> 和 <code>(b'aa', b'a')</code> 并列时，
+元组比较是 <code>b'aa' &gt; b'a'</code>，所以选 <code>(b'aa', b'a')</code>。如果按拼接后的 bytes 比，
+<code>b'azz' &gt; b'aaa'</code>，就会选到另一个。测试 A2 专门检查了这两者的区别。</p>
+
+<h4>问：为什么 roundtrip 对了还不能说明编码是对的？</h4>
+<p>因为 <code>decode(encode(x)) == x</code> 只说明字节能拼回去，很多错误的切分都满足它。比如下面这个例子，
+两组 merges 的顺序不同，编码 <code>abc</code> 得到的 ID 就不同（<code>[256, 99]</code> 和 <code>[97, 257]</code>），
+但两边 decode 出来都是 <code>"abc"</code>：</p>
+<pre>vocab = 256 个单字节 + {256: b"ab", 257: b"bc"}
+# 先学 (a,b) 再学 (b,c)
+Tokenizer(vocab, [(b"a", b"b"), (b"b", b"c")]).encode_pretoken(b"abc")  -> [256, 99]
+# 先学 (b,c) 再学 (a,b)
+Tokenizer(vocab, [(b"b", b"c"), (b"a", b"b")]).encode_pretoken(b"abc")  -> [97, 257]
+# 两组 decode 都是 "abc"</pre>
+<p>所以只看 roundtrip 不够，必须检查编码出来的 ID 是否和训练规则一致。测试里还检查了多步合并
+（<code>abcabc → [257, 257]</code>）和特殊 token 不跨边界合并。</p>
+
+<h3>2.4 中文、emoji 和特殊 token</h3>
+<table class=""><colgroup><col style="width:26%"><col style="width:34%"><col style="width:28%"><col style="width:12%"></colgroup><thead><tr><th>文本</th><th>token IDs</th><th>decode 结果</th><th>roundtrip</th></tr></thead><tbody><tr><td><code>'你好，world！'</code></td><td><code>[278, 273, 119, 111, 279, 100, 263, 129]</code></td><td><code>'你好，world！'</code></td><td>一致</td></tr><tr><td><code>'once upon a time 🙂'</code></td><td><code>[111, 110, 99, 101, 32, 117, 112, 111, 110, 32, 97, 32, 116, 105, 109, 101, 32, 240, 159, 153, 130]</code></td><td><code>'once upon a time 🙂'</code></td><td>一致</td></tr><tr><td><code>'<|endoftext|>the cat'</code></td><td><code>[256, 258, 271]</code></td><td><code>'<|endoftext|>the cat'</code></td><td>一致</td></tr><tr><td><code>'aaa'</code></td><td><code>[261, 97]</code></td><td><code>'aaa'</code></td><td>一致</td></tr></tbody></table>
 <ul>
-<li><code>"你好，world！"</code> 的“你好”已经是单个 token（ID 278），“，”是 273，而 emoji 尚未被合并，仍由 4 个 UTF-8 字节 token 表示。</li>
-<li><code>&lt;|endoftext|&gt;</code> 始终是单个 ID 256，且 <code>"a&lt;x&gt;b"</code> 这类输入不会跨特殊 token 合并——特殊 token 是硬边界。</li>
-<li>emoji 的 4 个字节分别落在 4 个 token 中；因为 <code>decode</code> 先拼 bytes 再解码，所以不会出现乱码或 <code>�</code>。</li>
+<li>“你好”已经合并成一个 token（ID 278），emoji 还没有合并，是 4 个字节 token。</li>
+<li><code>&lt;|endoftext|&gt;</code> 永远是单独的 ID 256，编码 <code>a&lt;x&gt;b</code> 这种输入时也不会跨过它合并。</li>
+<li>因为 decode 是先拼 bytes 再解码，所以一个汉字或 emoji 的字节分散在多个 token 里也不会乱码。</li>
 </ul>
 
-<h3>1.4 关键概念问答</h3>
-<div class="box"><div class="box-title">(a) 为什么 <code>aaa</code> 的统计次数和一轮合并结果不同？</div>
-<p>统计阶段看的是<b>每个相邻位置</b>：<code>aaa</code> 有两个相邻位置 <code>(a,a)</code>，若该 word 频次为 3，则 pair 计数为 2×3 = 6。
-而一轮合并在执行时必须保证<b>不重叠</b>：从左到右命中第一个 <code>(a,a)</code> 后跳过两个 token，剩下孤立的 <code>a</code>，
-因此结果是 <code>(aa, a)</code>，不是 <code>(a, aa)</code>，更不是 <code>(aaa)</code>。计数是“有多少次机会”，合并是“这一轮实际消耗掉哪些位置”。</p></div>
+<h3>2.5 10K 词表和压缩率</h3>
+<p>后面的 M4/M5 需要一个能用的词表，我就用 B 版在 TinyStories 的前 89.1 MB 上训练了一个 10K 词表
+（语料是从 TinyStoriesV2-GPT4 训练文件开头取的，按 <code>&lt;|endoftext|&gt;</code> 切文档）：</p>
+<table class=""><colgroup><col style="width:32%"><col style="width:68%"></colgroup><thead><tr><th>项目</th><th>值</th></tr></thead><tbody><tr><td>训练语料</td><td>89,129,048 字节，108,658 篇文档</td></tr><tr><td>唯一 pre-token / 出现次数</td><td>20,729 / 21,467,217</td></tr><tr><td>预分词（8 进程）/ BPE 训练</td><td>2.09 s / 1.39 s</td></tr><tr><td>词表大小</td><td>10,000（256 字节 + 1 special + 9,743 merges）</td></tr><tr><td>最长普通 token</td><td>17 字节：<code>' enthusiastically'</code></td></tr><tr><td>压缩率（验证集）</td><td>4.116 字节/token</td></tr><tr><td>压缩率（训练集）</td><td>4.117 字节/token</td></tr></tbody></table>
+<p>最长的 token 是 <code>' enthusiastically'</code>，17 字节（带一个前导空格）。它是从几个常见词素慢慢合并来的，
+TinyStories 里这种“兴奋地”的副词出现得多，所以我感觉合进来是合理的。验证集和训练集的压缩率几乎一样，
+说明词表没有只记住训练集。</p>
+<figure><img src="figures/m1_compression.png" style="width:62%"><figcaption>图 2-1　训练集和验证集的压缩率。</figcaption></figure>
 
-<div class="box"><div class="box-title">(b) tie-break 规则与“编码按 merge rank”的含义</div>
-<p>频次相同时比较 <code>pair</code> 的 bytes 元组字典序并取<b>较大者</b>。例如
-<code>(b'a', b'zz')</code> 与 <code>(b'aa', b'a')</code> 频次都为 3：按元组比较 <code>b'aa' &gt; b'a'</code>，故选择后者；
-若错误地按“拼接后的 bytes”比较，<code>b'azz' &gt; b'aaa'</code> 会选前者——这正是测试 A2 要区分的两种语义。</p>
-<p>编码新文本时不能再按当前文本的频次训练，而要按照<b>训练时学到的先后顺序</b>（rank）反复应用合并：
-每一步取当前序列中 rank 最小的相邻 pair 合并。下面这个例子说明为什么“roundtrip 正确”不等于“编码正确”：</p>
-<pre>vocab = 256 个单字节 + {256: b"ab", 257: b"bc"}
-# 训练顺序 1：先学 (a,b) 再学 (b,c)
-Tokenizer(vocab, [(b"a", b"b"), (b"b", b"c")]).encode_pretoken(b"abc")  -> [256, 99]   # "ab" + "c"
-# 训练顺序 2：先学 (b,c) 再学 (a,b)
-Tokenizer(vocab, [(b"b", b"c"), (b"a", b"b")]).encode_pretoken(b"abc")  -> [97, 257]   # "a" + "bc"
-# 两种切分的 decode 结果都是 "abc"</pre>
-<p>两种（甚至更多）错误切分都能 roundtrip 成功，所以必须用“与参考 merges/ID 一致”的测试来约束编码，而不能只看解码回原文。</p></div>
-
-<div class="box"><div class="box-title">(c) 为什么只用“解码回原文”不足以证明编码正确？</div>
-<p>roundtrip 只检验 <code>decode(encode(x)) == x</code> 这一个恒等式。任何“能把字节重新拼回去”的切分都满足它，
-包括：按频次而不是 rank 合并、跳过了某些可合并 pair、错误的最长匹配、甚至完全不做合并（退化为逐字节编码）。
-这些实现的 roundtrip 都正确，但 token 序列（进而模型看到的输入、压缩率、词表利用率）都不同。
-因此验收同时检查了 <code>[256, 99]</code> / <code>[97, 257]</code> 这类精确 ID、跨特殊 token 边界、多步合并
-（<code>abcabc → [257, 257]</code>）以及 A/B 两版逐轮一致。</p></div>
-
-<h3>1.5 10K 词表：规模、耗时与压缩率</h3>
-<p>为了后续 M4/M5 的训练，我在本机用 <b>BPE B 版（incremental）</b> 训练了一个 10K 词表。
-语料是从 TinyStoriesV2-GPT4 训练文件中取前 89.1 MB、在 <code>&lt;|endoftext|&gt;</code> 文档边界切出的训练集：</p>
-<table class=""><colgroup><col style="width:30%"><col style="width:70%"></colgroup><thead><tr><th>项目</th><th>值</th></tr></thead><tbody><tr><td>语料（train）</td><td>89,129,048 字节，108,658 篇文档</td></tr><tr><td>唯一 pre-token / 总出现次数</td><td>20,729 / 21,467,217</td></tr><tr><td>预分词耗时（8 进程）</td><td>2.09 s（缓存读取 0.013 s）</td></tr><tr><td>BPE 训练耗时</td><td>1.39 s（9,743 次合并，debug=False）</td></tr><tr><td>目标 / 实际词表大小</td><td>10,000 / 10,000（9,743 merges + 256 bytes + 1 special）</td></tr><tr><td>最长普通 token</td><td>17 字节：<code>' enthusiastically'</code></td></tr><tr><td>验证集压缩率</td><td>4.116 字节/token</td></tr><tr><td>训练集压缩率</td><td>4.117 字节/token</td></tr><tr><td>tokenizer SHA-256</td><td><code>325ac2b4bcd35ee36f68e6da8d1e8d01…</code></td></tr></tbody></table>
-<p>最长的普通 token 是 <code>' enthusiastically'</code>（<b>17 字节</b>，含前导空格）。它由若干个常见词素
-（<code>-ent</code>、<code>-husi-</code>、<code>-astic-</code>、<code>-ally</code>）逐步合并而来；TinyStories 是儿童故事语料，
-反复出现“兴奋地/热情地”一类副词，因此这个长词被完整合并是合理的——它的频次足够高，独立成一个 token 能显著缩短序列。
-压缩率约 <b>4.12 字节/token</b>，即平均一个 token 覆盖 4 个多 UTF-8 字节；对英文儿童故事而言属于正常水平（GPT-2 词表在英文上约 4 字节/token 量级）。</p>
-<figure><img src="figures/m1_compression.png" style="width:62%"><figcaption>图 1-1　训练集与验证集的压缩率（字节/token）。两者几乎相同，说明词表没有只拟合训练集。</figcaption></figure>
-
-<h3>1.6 选做 B 版与 A/B 对照</h3>
-<p>B 版不重算全量统计：维护 <code>pair → {word_id}</code> 的倒排索引与全局计数，每次只更新包含被合并 pair 的 word。
-为验证正确性，先在 <code>tests/fixtures/tinystories_sample.txt</code>（274 个唯一 pre-token、884 次出现）上以 500 词表对比两版：</p>
+<h3>2.6 选做的 B 版</h3>
+<p>B 版不重新扫描所有 word，而是维护 <code>pair → {word_id}</code> 的索引，每次只改受影响的 word。
+我先在 <code>tinystories_sample.txt</code>（274 个唯一 pre-token）上用 500 词表把两版放在一起比：</p>
 <pre>$ python -m tokenizer_lab_code.cli compare --cache var/m1/sample-counts.json --vocab-size 500 --debug
 {"equal": true, "actual_vocab_size": 500,
- "trials": [{"seconds": {"naive": 0.136, "incremental": 0.393}, "speedup": 0.346}],
+ "trials": [{"seconds": {"naive": 0.136, "incremental": 0.393}}],
  "timing_note": "debug=true 包含全量校验成本，不可作为优化加速比"}</pre>
-<p>在 <code>--debug</code> 下 B 版每一轮都用 A1 全量重算做断言，正确性得到保证，但这个模式下 B 版反而更慢（0.393 s vs 0.136 s），
-说明 debug 成本不能用来比较性能。小语料上 A 版本身很快，增量维护的额外 Python 开销占主导；增量版的收益出现在
-word 数多、词表大的情形，本报告不把它当作加速结论。</p>
-<p class="small">原规模 TinyStories 10K / OWT 32K 训练属于选做，需要数 GB 语料与更长 CPU 时间，本次未执行；10K 词表按上文规模训练，
-数据来源为 TinyStoriesV2-GPT4 的前 100 MB（HuggingFace <code>roneneldan/TinyStories</code>），不是完整数据集，报告中所有结论都限定在这个规模。</p>
+<p>两版最终的 vocab 和 merges 完全一致，每轮的 pair 和频次也一致。不过这个 <code>--debug</code> 模式下 B 版
+反而更慢，因为每一轮都额外做了一次 A1 的全量重算；这个数只能说明“对上了”，不能当性能结果。
+在这个小语料上 A 版本来就很快，增量版的 Python 开销显得更大，所以我没有得出“B 版更快”的结论。</p>
+<p class="small">原规模 TinyStories 10K / OWT 32K 训练是选做，需要好几 GB 的语料和很长时间，我没有跑；
+上面的 10K 词表是在前 100 MB 上训练的，不是完整数据集。</p>
 
-<h2>2&nbsp;&nbsp;M2 token 变成预测：Transformer 语言模型</h2>
-<p>输入是 <code>[B, T]</code> 的整数 token ID，输出是 <code>[B, T, V]</code> 的下一 token logits。本阶段实现
-T1–T11，并确保因果性、位置性质与梯度正确。</p>
+<h2>3&nbsp;&nbsp;Transformer 模型</h2>
+<p>这一阶段要把 token ID 变成每个位置的预测。我照 PDF 的接口实现了线性层、embedding、RMSNorm、SwiGLU、
+softmax、注意力、RoPE、因果 mask，以及完整的 block 和语言模型。构造函数（参数注册、初始化、多头变形）
+是课程框架里给好的，我只填了 forward 里的计算和几个初始化。</p>
 
-<h3>2.1 实现位置</h3>
-<table class=""><colgroup><col style="width:7%"><col style="width:38%"><col style="width:55%"></colgroup><thead><tr><th>TODO</th><th>文件:函数</th><th>实现要点</th></tr></thead><tbody><tr><td>T1</td><td><code>transformer_lab_code/layers.py:Linear</code></td><td>权重 <code>[Dout, Din]</code> 截断正态初始化（σ=√(2/(Din+Dout))，截断 ±3σ）；<code>forward: x @ W.T</code>，无 bias。</td></tr><tr><td>T2</td><td><code>layers.py:Embedding</code></td><td>N(0,1) 截断到 [-3,3]；<code>forward</code> 用整数索引取行，<code>[...,] → [..., D]</code>。</td></tr><tr><td>T3</td><td><code>layers.py:RMSNorm</code></td><td>fp32 计算 <code>γ·x / sqrt(mean(x²)+ε)</code>（最后一维求均值），最后恢复原 dtype；不减均值。</td></tr><tr><td>T4/T5</td><td><code>layers.py:silu / SwiGLU</code></td><td><code>silu(x)=x·sigmoid(x)</code>；<code>w2(silu(w1(x)) * w3(x))</code>，三个投影均无 bias。</td></tr><tr><td>T6</td><td><code>layers.py:softmax</code></td><td>减去沿指定 dim 的最大值后取 exp 再归一化，允许 -inf 项，不调用 <code>torch.softmax</code>。</td></tr><tr><td>T7</td><td><code>attention.py:scaled_dot_product_attention</code></td><td><code>softmax(QKᵀ/√Dk + mask) V</code>；沿 key 维 softmax，True 表示允许关注。</td></tr><tr><td>T8</td><td><code>attention.py:RotaryPositionalEmbedding.forward</code></td><td>对每对相邻坐标做旋转：<code>a'=a·cos−b·sin</code>，<code>b'=a·sin+b·cos</code>。</td></tr><tr><td>T9</td><td><code>attention.py:causal_mask</code></td><td><code>M[i,j] = j ≤ i</code> 的 bool 下三角矩阵。</td></tr><tr><td>T10</td><td><code>model.py:TransformerBlock.forward</code></td><td><code>y = x + Attn(RMSNorm(x))</code>；<code>z = y + FFN(RMSNorm(y))</code>。</td></tr><tr><td>T11</td><td><code>model.py:TransformerLM.forward</code></td><td>embedding → L 个 block（传入位置）→ final norm → <code>lm_head</code>，返回未归一化 logits。</td></tr></tbody></table>
+<h3>3.1 代码位置</h3>
+<table class=""><colgroup><col style="width:7%"><col style="width:36%"><col style="width:57%"></colgroup><thead><tr><th>TODO</th><th>文件 / 函数</th><th>我写的部分</th></tr></thead><tbody><tr><td>T1</td><td><code>layers.py:Linear</code></td><td>权重初始化：标准差 √(2/(Din+Dout)) 的截断正态，截断 ±3σ；forward 是 <code>x @ W.T</code>，没有 bias。</td></tr><tr><td>T2</td><td><code>layers.py:Embedding</code></td><td>N(0,1) 截断到 [-3,3]；forward 用整数索引取行。</td></tr><tr><td>T3</td><td><code>layers.py:RMSNorm</code></td><td>转 fp32 算 <code>γx/sqrt(mean(x²)+ε)</code>，最后转回原 dtype。</td></tr><tr><td>T4/T5</td><td><code>layers.py:silu / SwiGLU</code></td><td><code>x·sigmoid(x)</code>；<code>w2(silu(w1(x))*w3(x))</code>。</td></tr><tr><td>T6</td><td><code>layers.py:softmax</code></td><td>先减每行最大值再 exp，最后归一化。</td></tr><tr><td>T7</td><td><code>attention.py:scaled_dot_product_attention</code></td><td><code>softmax(QKᵀ/√Dk) V</code>，softmax 沿 key 维。</td></tr><tr><td>T8</td><td><code>attention.py:RotaryPositionalEmbedding</code></td><td>对相邻的 (a,b) 做旋转：<code>a'=a·cos−b·sin</code>，<code>b'=a·sin+b·cos</code>。</td></tr><tr><td>T9</td><td><code>attention.py:causal_mask</code></td><td><code>j ≤ i</code> 的下三角 bool 矩阵。</td></tr><tr><td>T10</td><td><code>model.py:TransformerBlock</code></td><td><code>y = x + Attn(RMSNorm(x))</code>；<code>z = y + FFN(RMSNorm(y))</code>。</td></tr><tr><td>T11</td><td><code>model.py:TransformerLM</code></td><td>embedding → L 个 block → final norm → lm_head。</td></tr></tbody></table>
 
-<h3>2.2 正确性验收</h3>
+<h3>3.2 测试</h3>
 <pre>$ python -m lab_tools.check m2
-milestone_tests/test_m2.py ....                    [因果性/梯度、mask 方向、RoPE 不变量、softmax 轴]
-milestone_tests/test_pdf_m2.py .                   [PDF 构造接口直接调用]
-tests/test_model.py ..............                 [14 项参考数值快照]
+milestone_tests/test_m2.py ....             [因果性、mask、RoPE、softmax]
+tests/test_model.py ..............           [原作业的 14 个数值快照]
 tests/test_nn_utils.py::test_softmax_matches_pytorch .
 ============================= 68 passed in 8.77s ==============================</pre>
-<p>关键不变量：(1) 把位置 ≥5 的输入改成别的 token，前 5 个位置的输出不变，且 <code>model(ids[:, :5])</code> 与完整序列前 5 个位置一致；
-(2) 所有参数都有有限梯度；(3) RoPE 在位置 0 是恒等变换且保持范数；(4) 注意力在 <code>q=k=0</code> 时退化为对可见 value 的均匀平均，
-与手算 <code>[[1,2],[2,3],[4,6]]</code> 完全一致。</p>
+<p>我自己印象比较深的是因果性测试：把位置 5 之后的输入改掉，前 5 个位置的输出应该不变；
+把输入截断到前 5 个位置，输出也应该一样。还有所有参数都要有有限的梯度，这个能检查出某个参数是不是没接进计算图。</p>
 
-<h3>2.3 张量形状</h3>
+<h3>3.3 形状</h3>
 <p>记 B=batch，T=序列长度，D=d_model，H=头数，Dh=D/H，F=d_ff，V=词表大小。</p>
-<table class=""><colgroup><col style="width:20%"><col style="width:26%"><col style="width:22%"><col style="width:32%"></colgroup><thead><tr><th>环节</th><th>输入形状</th><th>输出形状</th><th>哪个维度的含义发生变化</th></tr></thead><tbody><tr><td>Embedding</td><td><code>[B,T]</code> (int64)</td><td><code>[B,T,D]</code></td><td>新增最后一维：每个 ID 变成一个 D 维向量</td></tr><tr><td>Q/K/V 投影与拆头</td><td><code>[B,T,D]</code></td><td><code>[B,H,T,Dh]</code></td><td>把 D 拆成 H×Dh，并把 head 维提前；T 不变</td></tr><tr><td>attention 分数与 softmax</td><td>Q <code>[B,H,T,Dh]</code>，Kᵀ <code>[B,H,Dh,T]</code></td><td><code>[B,H,T,T]</code></td><td>新增 query×key 的二维相关性</td></tr><tr><td>对 V 加权</td><td><code>[B,H,T,T]</code> @ <code>[B,H,T,Dh]</code></td><td><code>[B,H,T,Dh]</code></td><td>key 维被消去，回到每个 query 的 Dh 维向量</td></tr><tr><td>合头与输出投影</td><td><code>[B,H,T,Dh]</code></td><td><code>[B,T,D]</code></td><td>H×Dh 重新合并为 D</td></tr><tr><td>FFN (SwiGLU)</td><td><code>[B,T,D]</code></td><td><code>[B,T,D]</code></td><td>中间临时升到 F，出口回到 D</td></tr><tr><td>LM head</td><td><code>[B,T,D]</code></td><td><code>[B,T,V]</code></td><td>把隐状态投影成每个位置的词表分数</td></tr></tbody></table>
+<table class=""><colgroup><col style="width:18%"><col style="width:28%"><col style="width:20%"><col style="width:34%"></colgroup><thead><tr><th>环节</th><th>输入</th><th>输出</th><th>哪个维度变了</th></tr></thead><tbody><tr><td>Embedding</td><td><code>[B,T]</code></td><td><code>[B,T,D]</code></td><td>多了一维：每个 ID 变成 D 维向量</td></tr><tr><td>Q/K/V 投影 + 拆头</td><td><code>[B,T,D]</code></td><td><code>[B,H,T,Dh]</code></td><td>D 拆成 H×Dh，head 提前</td></tr><tr><td>注意力分数</td><td>Q <code>[B,H,T,Dh]</code>，Kᵀ <code>[B,H,Dh,T]</code></td><td><code>[B,H,T,T]</code></td><td>多了 query×key 这一维</td></tr><tr><td>对 V 加权</td><td><code>[B,H,T,T]</code> @ <code>[B,H,T,Dh]</code></td><td><code>[B,H,T,Dh]</code></td><td>key 维被消掉</td></tr><tr><td>合头 + 输出投影</td><td><code>[B,H,T,Dh]</code></td><td><code>[B,T,D]</code></td><td>H×Dh 合回 D</td></tr><tr><td>FFN</td><td><code>[B,T,D]</code></td><td><code>[B,T,D]</code></td><td>中间升到 F 再降回来</td></tr><tr><td>LM head</td><td><code>[B,T,D]</code></td><td><code>[B,T,V]</code></td><td>每个位置对词表打分</td></tr></tbody></table>
 
-<h3>2.4 理解问答</h3>
-<div class="box"><div class="box-title">(a) <code>nn.Parameter</code>、buffer、<code>ModuleList</code> 各有什么作用？</div>
-<p><b>Parameter</b> 是可学习张量：会出现在 <code>model.parameters()</code> 中，被优化器更新，也会写进 <code>state_dict</code>（权重、γ）。
-<b>buffer</b> 是随模块移动但不训练的张量：本项目的 RoPE <code>cos/sin</code> 用 <code>register_buffer(..., persistent=False)</code> 注册，
-<code>.to(device)</code> 会一起搬走，但它不是参数、不进优化器；<code>persistent=False</code> 让它不出现在权重快照中，因为它可以由 θ 与位置重建。
-<b>ModuleList</b> 负责把 L 个 block 注册为子模块，使参数能被递归发现、<code>state_dict()</code> 有正确前缀、<code>.to()</code>/<code>.train()</code> 能递归作用。</p></div>
+<h3>3.4 几个理解问题</h3>
+<h4>Parameter、buffer、ModuleList 是干什么的？</h4>
+<p>Parameter 是要训练的张量，会出现在 <code>parameters()</code> 里，也会进 optimizer 和 <code>state_dict</code>。
+buffer 不训练，但是跟着模块走：RoPE 的 <code>cos/sin</code> 就是用 <code>register_buffer(..., persistent=False)</code>
+注册的，它会跟着 <code>.to(device)</code> 移动，但不会被优化器更新，也不存进权重快照。ModuleList 是把 L 个
+block 注册成子模块，这样参数能递归找到，<code>state_dict</code> 的前缀也才对。</p>
 
-<div class="box"><div class="box-title">(b) 因果 mask 为什么包含对角线？softmax 为什么沿 key 维？</div>
-<p>第 i 个位置的输入 <code>x_i</code> 预测的是第 i+1 个 token，因此第 i 行必须能看到位置 i 自身（否则连当前词都不完整）。mask 定义为
-<code>j ≤ i</code>，含对角线；同时它不能看到 <code>j &gt; i</code>，所以不会泄漏目标 <code>x_{i+1}</code>。
-softmax 沿 key 维（最后一维，长度 K）做，是为了让每个 query 对所有可见 key 的注意力权重归一化成一个概率分布，
-再用它对 value 加权求和；如果沿 query 维归一化，每个 key 的权重和才是 1，含义就变成“每个 key 被多少 query 关注”，不再是注意力。</p></div>
+<h4>因果 mask 为什么包含对角线？softmax 为什么沿 key 维？</h4>
+<p>第 i 个位置的输入预测的是第 i+1 个 token，所以第 i 行必须能看到自己，mask 是 <code>j ≤ i</code>。
+看不到 <code>j &gt; i</code> 的位置，所以不会泄漏目标。softmax 沿 key 维做，是为了让每个 query 对所有可见 key
+的权重加起来是 1，然后用这些权重对 value 加权求和。</p>
 
-<div class="box"><div class="box-title">(c) pre-norm 残差的两步数据流；模型为什么返回 logits？</div>
-<p><code>y = x + Attention(RMSNorm₁(x))</code>：先归一化再进注意力，输出加回未归一化的残差流；
-<code>z = y + FFN(RMSNorm₂(y))</code>：第二段用第一段的结果 y，同样先归一化再进 FFN。归一化只发生在子层输入上，
-残差主干保持恒等通路，梯度可以直接回传，深层训练更稳定。
-模型返回 logits（未归一化分数）而不是概率，是因为训练端的交叉熵需要做数值稳定的 log-sum-exp，
-采样端还要先除以 temperature、再做 top-p，若模型内部先 softmax 会丢失数值精度并让 temperature 语义变复杂。</p></div>
+<h4>pre-norm 的两步残差；为什么返回 logits？</h4>
+<p>第一段 <code>y = x + Attn(RMSNorm₁(x))</code>，第二段 <code>z = y + FFN(RMSNorm₂(y))</code>，第二段用的是
+第一段的结果。归一化只在子层输入上做，主干的恒等通路保留着，梯度可以直接回传。最后返回 logits 而不是概率，
+因为交叉熵需要自己做数值稳定的 log-sum-exp，采样时还要先除以 temperature 再做 top-p，模型里先做 softmax 反而不方便。</p>
 
-<div class="box"><div class="box-title">(d) 因果性与梯度检查</div>
-<p>测试 <code>test_causality_and_gradients</code> 复制输入并把位置 ≥5 的 token 全部替换，比较两次前向：前 5 个位置
-<code>atol=1e-6</code> 内一致；同时验证截断输入 <code>model(ids[:, :5])</code> 与完整输入前 5 位一致。
-随后对输出平方均值反传，逐参数检查 <code>grad is not None</code> 且 <code>isfinite</code>——这能发现“某个参数没参与计算”
-（例如残差写错、位置没传进 block）或除零/溢出。</p></div>
+<h4>因果性检查结果</h4>
+<p>修改未来输入后，前 5 个位置在 <code>atol=1e-6</code> 内不变；<code>model(ids[:, :5])</code> 也和完整输入的前 5 位一致。
+反传后所有参数的梯度都不是 None，也没有 NaN/Inf。</p>
 
-<h3>2.5 参数量与 FLOPs</h3>
-<p>参数公式（不共享输入/输出 embedding）：</p>
+<h3>3.5 参数量和 FLOPs</h3>
+<p>按不共享 embedding 的公式：</p>
 <pre>参数量 = 2VD + L(4D² + 3DF + 2D) + D
        = 2·10000·256 + 4·(4·256² + 3·256·704 + 2·256) + 256
        = 5,120,000 + 4·803,328 + 256 = 8,333,568</pre>
-<table class=""><colgroup><col style="width:22%"><col style="width:20%"><col style="width:22%"><col style="width:36%"></colgroup><thead><tr><th>分量</th><th>每个 block</th><th>L=4 合计</th><th>说明</th></tr></thead><tbody><tr><td>Q/K/V/O 四个投影</td><td>4D² = 262,144</td><td>1,048,576</td><td>每个 D×D 矩阵，无 bias</td></tr><tr><td>SwiGLU 三个矩阵</td><td>3DF = 540,672</td><td>2,162,688</td><td>w1,w3: D→F；w2: F→D</td></tr><tr><td>两个 RMSNorm</td><td>2D = 512</td><td>2,048</td><td>γ 初值全 1</td></tr><tr><td>其余</td><td>—</td><td>5,120,256</td><td>token embedding + lm_head + final norm</td></tr><tr><td><b>合计</b></td><td></td><td><b>8,333,568</b></td><td>约 8.33M</td></tr></tbody></table>
-<p>一次前向、单条长度 T=256 的序列，逐项矩阵乘 FLOPs（<code>2mnp</code> 规则）：</p>
-<table class=""><colgroup><col style="width:26%"><col style="width:24%"><col style="width:24%"><col style="width:14%"></colgroup><thead><tr><th>计算（每 block 内）</th><th>矩阵形状</th><th>FLOPs</th><th>占整模型前向</th></tr></thead><tbody><tr><td>QKV 投影</td><td>3 × [T,D]@[D,D]</td><td>100,663,296</td><td>3.1%</td></tr><tr><td>注意力分数 QKᵀ</td><td>[H,T,Dh]@[H,Dh,T]</td><td>33,554,432</td><td>1.0%</td></tr><tr><td>对 V 加权</td><td>[H,T,T]@[H,T,Dh]</td><td>33,554,432</td><td>1.0%</td></tr><tr><td>输出投影 O</td><td>[T,D]@[D,D]</td><td>33,554,432</td><td>1.0%</td></tr><tr><td>FFN（3 个矩阵）</td><td>3 × [T,D]@[D,F]</td><td>276,824,064</td><td>8.6%</td></tr><tr><td><b>每 block 小计</b></td><td></td><td><b>478,150,656</b></td><td>14.8%</td></tr><tr><td>LM head</td><td>[T,D]@[D,V]</td><td>1,310,720,000</td><td>40.7%</td></tr><tr><td><b>整模型前向</b></td><td></td><td><b>3,223,322,624</b></td><td>≈3.22 GFLOP/序列</td></tr><tr><td>训练一步（前向+反向）</td><td>≈3× 前向</td><td>≈9,669,967,872</td><td>≈9.67 GFLOP/序列</td></tr></tbody></table>
-<p><b>T 变长时变化最大的是注意力分数与对 V 加权</b>：这两项是 <code>4TD</code>（每个 block），随 T <b>二次</b>增长；
-其余线性项（QKV、O、FFN、LM head）随 T 一次增长。T 从 256 增到 1024 时，二次项增长 16 倍（≈33.6M→537M），
-而线性项只增长 4 倍。因此长上下文下注意力会逐渐成为主导；本作业 T=256 时 FFN 与 LM head 仍是最大头，
-因为词表 V=10000 的 LM head 是 <code>2TDV</code>，且 SwiGLU 有 3 个矩阵。</p>
-<p class="small">注：以上只统计矩阵乘主项，忽略 RMSNorm、softmax、逐元素乘加与 embedding 查表；
-反向传播按约 2 倍前向计，实际还会受内存带宽与 kernel 效率影响。</p>
+<table class=""><colgroup><col style="width:22%"><col style="width:20%"><col style="width:22%"><col style="width:36%"></colgroup><thead><tr><th>分量</th><th>每个 block</th><th>L=4 合计</th><th>说明</th></tr></thead><tbody><tr><td>Q/K/V/O 四个投影</td><td>4D² = 262,144</td><td>1,048,576</td><td>四个 D×D 矩阵</td></tr><tr><td>SwiGLU 三个矩阵</td><td>3DF = 540,672</td><td>2,162,688</td><td>w1,w3 是 D→F，w2 是 F→D</td></tr><tr><td>两个 RMSNorm</td><td>2D = 512</td><td>2,048</td><td>γ 初始为 1</td></tr><tr><td>其余</td><td>—</td><td>5,120,256</td><td>token embedding + lm_head + final norm</td></tr><tr><td><b>合计</b></td><td></td><td><b>8,333,568</b></td><td>约 8.33M</td></tr></tbody></table>
+<p>用 <code>2mnp</code> 算矩阵乘 FLOPs，一条 T=256 的序列前向如下：</p>
+<table class=""><colgroup><col style="width:26%"><col style="width:24%"><col style="width:24%"><col style="width:16%"></colgroup><thead><tr><th>计算（每 block 内）</th><th>形状</th><th>FLOPs</th><th>占整模型前向</th></tr></thead><tbody><tr><td>QKV 投影</td><td>3 × [T,D]@[D,D]</td><td>100,663,296</td><td>3.1%</td></tr><tr><td>QKᵀ</td><td>[H,T,Dh]@[H,Dh,T]</td><td>33,554,432</td><td>1.0%</td></tr><tr><td>对 V 加权</td><td>[H,T,T]@[H,T,Dh]</td><td>33,554,432</td><td>1.0%</td></tr><tr><td>输出投影</td><td>[T,D]@[D,D]</td><td>33,554,432</td><td>1.0%</td></tr><tr><td>FFN（3 个矩阵）</td><td>3 × [T,D]@[D,F]</td><td>276,824,064</td><td>8.6%</td></tr><tr><td><b>每 block 小计</b></td><td></td><td><b>478,150,656</b></td><td>14.8%</td></tr><tr><td>LM head</td><td>[T,D]@[D,V]</td><td>1,310,720,000</td><td>40.7%</td></tr><tr><td><b>整模型前向</b></td><td></td><td><b>3,223,322,624</b></td><td>≈3.22 GFLOP/序列</td></tr><tr><td>训练一步（约 3 倍前向）</td><td></td><td>≈9,669,967,872</td><td>≈9.67 GFLOP/序列</td></tr></tbody></table>
+<p>随 T 增长最快的是 QKᵀ 和对 V 加权这两项，它们每个 block 是 <code>4TD</code>，按 T 的平方涨；其余几项是线性的。
+T 从 256 到 1024 时，这两项涨 16 倍（约 33.6M→537M），线性项只涨 4 倍。不过在 T=256、V=10000 这个配置里，
+LM head 和 FFN 还是最大的两项。</p>
+<p class="small">这里只算了矩阵乘，没算 RMSNorm、softmax、逐元素计算和 embedding 查表。</p>
 
-<h2>3&nbsp;&nbsp;M3 让参数学习：交叉熵、AdamW、调度与裁剪</h2>
-<p>本阶段把 logits 变成标量损失，用 autograd 求梯度，再用自己实现的 AdamW、学习率日程和全局梯度裁剪更新参数。
-学生负责 O1–O5 共 5 个数学计算，优化器的参数遍历、状态字典与原地复制由框架提供。</p>
+<h2>4&nbsp;&nbsp;损失、优化器和日程</h2>
+<p>这一阶段是把 logits 变成 loss，再用 autograd 求梯度、用自己写的 AdamW 更新参数。我写了 O1 交叉熵、
+O2/O3 AdamW 的更新、O4 warmup+cosine 日程、O5 全局梯度裁剪，一共 5 个计算。</p>
 
-<h3>3.1 实现位置</h3>
-<table class=""><colgroup><col style="width:7%"><col style="width:33%"><col style="width:60%"></colgroup><thead><tr><th>TODO</th><th>文件:函数</th><th>公式/实现</th></tr></thead><tbody><tr><td>O1</td><td><code>training_lab_code/losses.py:cross_entropy</code></td><td>对扁平化后的 <code>[N,V]</code> 每行减最大值 <code>m</code>，<code>loss = mean(log Σ exp(z−m) − (z_y−m))</code>；用 <code>target_scores</code> 取出目标分数，不先 softmax 再 log。</td></tr><tr><td>O2</td><td><code>training_lab_code/optimizer.py:AdamW.step</code></td><td><code>m_t = β₁m + (1−β₁)g</code>，<code>v_t = β₂v + (1−β₂)g²</code>。</td></tr><tr><td>O3</td><td>同上</td><td><code>α_t = η√(1−β₂^t)/(1−β₁^t)</code>，<code>θ_t = (1−ηλ)θ − α_t m_t/(√v_t+ε)</code>；t 从 1 开始。</td></tr><tr><td>O4</td><td><code>optimizer.py:cosine_schedule</code></td><td><code>t&lt;Tw</code>: <code>η·t/Tw</code>；<code>Tw≤t≤Tc</code>: <code>αmin+(αmax−αmin)(1+cos(π(t−Tw)/(Tc−Tw)))/2</code>；<code>t&gt;Tc</code>: <code>αmin</code>。</td></tr><tr><td>O5</td><td><code>optimizer.py:clip_gradients</code></td><td>所有梯度视为一个向量求 FP32 全局范数 <code>r</code>；<code>r≤M</code> 时 scale=1，否则 <code>M/(r+1e−6)</code>，原地缩放。</td></tr></tbody></table>
+<h3>4.1 代码位置</h3>
+<table class=""><colgroup><col style="width:7%"><col style="width:30%"><col style="width:63%"></colgroup><thead><tr><th>TODO</th><th>文件 / 函数</th><th>做法</th></tr></thead><tbody><tr><td>O1</td><td><code>losses.py:cross_entropy</code></td><td>把 logits 和 targets 摊平成 [N,V] 和 [N]；每行减最大值 m，算 <code>log(Σexp(z−m)) − (z_y−m)</code>，最后对 N 个样本求平均。</td></tr><tr><td>O2</td><td><code>optimizer.py:AdamW.step</code></td><td><code>m = β₁m + (1−β₁)g</code>，<code>v = β₂v + (1−β₂)g²</code>。</td></tr><tr><td>O3</td><td><code>optimizer.py:AdamW.step</code></td><td><code>α = η√(1−β₂^t)/(1−β₁^t)</code>，<code>θ = (1−ηλ)θ − α m/(√v+ε)</code>。</td></tr><tr><td>O4</td><td><code>optimizer.py:cosine_schedule</code></td><td>warmup 阶段线性；之后用余弦从 max_lr 降到 min_lr；超过 total_steps 就返回 min_lr。</td></tr><tr><td>O5</td><td><code>optimizer.py:clip_gradients</code></td><td>把所有梯度看成一个向量，用 FP32 求 L2 范数；超过 max_norm 就整体缩放。</td></tr></tbody></table>
 
-<h3>3.2 正确性验收</h3>
+<h3>4.2 测试</h3>
 <pre>$ python -m lab_tools.check m3
-milestone_tests/test_m3.py .....                  [交叉熵梯度、AdamW 手算、无梯度不衰减、裁剪、日程边界]
-tests/test_optimizer.py ..                        [AdamW 与 PyTorch 参照、余弦日程 25 个点]
-tests/test_nn_utils.py::test_cross_entropy .      [含 1000 倍大 logits]
-tests/test_nn_utils.py::test_gradient_clipping .  [与 clip_grad_norm_ 对照]
+milestone_tests/test_m3.py .....             [交叉熵梯度、AdamW 手算、裁剪、日程边界]
+tests/test_optimizer.py ..                   [AdamW 与 PyTorch 对照、25 个日程点]
+tests/test_nn_utils.py::test_cross_entropy .
 ============================= 77 passed in 5.24s ==============================</pre>
-<p><b>大 logits 的交叉熵与梯度：</b>测试把输入放大 1000 倍（部分 logits 达到数百），直接 <code>exp</code> 会溢出。
-实现先减去每行最大值，因此 <code>exp(z−m) ∈ (0,1]</code>，结果与 <code>F.cross_entropy</code> 的数值一致（<code>atol=1e-4</code>），
-且 <code>torch.autograd.grad</code> 得到的梯度也与参考实现一致——说明稳定性处理没有改变数学定义。</p>
-<p><b>AdamW 一步手算：</b>参数 1.0，梯度 2.0，<code>lr=0.1, β=(0.9,0.99), eps=0.01, wd=0.2</code>：</p>
+<p>交叉熵测试里有把 logits 放大 1000 倍的情况，直接 exp 会溢出；减掉每行最大值之后就和
+<code>F.cross_entropy</code> 对上了，梯度也一样。</p>
+
+<h3>4.3 数值检查</h3>
+<p>AdamW 我拿一个小例子手算了一遍：参数 1.0、梯度 2.0、<code>lr=0.1</code>、<code>β=(0.9,0.99)</code>、
+<code>eps=0.01</code>、<code>wd=0.2</code>：</p>
 <pre>m₁ = 0.9·0 + 0.1·2 = 0.2
 v₁ = 0.99·0 + 0.01·4 = 0.04
 α₁ = 0.1·√(1−0.99)/(1−0.9) = 0.1
-θ₁ = (1 − 0.1·0.2)·1.0 − 0.1·0.2/(√0.04 + 0.01)
+θ₁ = (1 − 0.1·0.2)·1.0 − 0.1·0.2 / (√0.04 + 0.01)
     = 0.98 − 0.02/0.21 = 0.8847619...
-运行值：m=0.2, v=0.04, θ=0.8847619  （测试断言一致）</pre>
+运行值：m=0.2, v=0.04, θ=0.8847619</pre>
 
-<h3>3.3 toy 实验（CPU）</h3>
-<p><code>python -m lab_tools.toy_optimization --out var/m3</code> 在 10×10 二次目标上做四次 SGD，
-再用 AdamW 做 100 步一维回归，并记录 warmup+cosine 曲线。</p>
-<table class=""><colgroup><col style="width:16%"><col style="width:18%"><col style="width:24%"><col style="width:42%"></colgroup><thead><tr><th>学习率</th><th>初始 loss</th><th>10 步后 loss</th><th>现象</th></tr></thead><tbody><tr><td>lr=1.0</td><td>26.271</td><td>21.740</td><td>稳定下降</td></tr><tr><td>lr=10.0</td><td>26.271</td><td>3.531</td><td>稳定下降</td></tr><tr><td>lr=100.0</td><td>26.271</td><td>2.450e-23</td><td>迅速收敛到 0</td></tr><tr><td>lr=1000.0</td><td>26.271</td><td>2.435e+18</td><td>发散（loss 增大）</td></tr></tbody></table>
-<p>二次目标的梯度随参数线性增长，所以学习率稍大就会“过冲”：lr=1 时 10 步只从 26.27 降到 21.74，收敛很慢；
-lr=10 稳定且明显下降（→3.53）；lr=100 在几步内冲到 0；lr=1000 第一步就放大到 9.5×10³，随后指数发散到 10¹⁸。
-这说明“稳定”与“最快”不是同一个点，最佳学习率通常位于稳定性边界附近，更大的学习率会先快后炸。</p>
-<figure><img src="figures/m3_sgd.png" style="width:70%"><figcaption>图 3-1　不同学习率的 SGD 损失（对数纵轴）。lr=1000 呈指数发散。</figcaption></figure>
-<p>AdamW 的一维回归从 <b>6.2433</b> 降到 <b>0.00400</b>（100 步，lr=0.05，100 次更新），
-说明一阶/二阶矩、偏差修正和权重衰减的组合方向正确。</p>
-<figure><img src="figures/m3_adamw.png" style="width:62%"><figcaption>图 3-2　AdamW 在 toy 回归上的损失曲线。</figcaption></figure>
-<figure><img src="figures/m3_schedule.png" style="width:62%"><figcaption>图 3-3　warmup+cosine 学习率曲线（Tw=10，Tc=100，αmax=1e−3，αmin=1e−4）。</figcaption></figure>
-<p>日程边界值（测试 <code>test_schedule_zero_warmup_and_boundaries</code>）：
-<code>cosine_schedule(0, 1.0, 0.1, 0, 10) = 1.0</code>（无 warmup 时第 0 步直接是峰值）；
+<h3>4.4 toy 实验</h3>
+<p>课程给了 <code>toy_optimization</code>，我在一个 10×10 的二次目标上跑了四个学习率的 SGD，又用 AdamW
+做了 100 步一维回归：</p>
+<table class=""><colgroup><col style="width:14%"><col style="width:18%"><col style="width:26%"><col style="width:42%"></colgroup><thead><tr><th>学习率</th><th>初始 loss</th><th>10 步后</th><th>现象</th></tr></thead><tbody><tr><td>lr=1.0</td><td>26.271</td><td>21.740</td><td>稳定下降</td></tr><tr><td>lr=10.0</td><td>26.271</td><td>3.531</td><td>稳定下降</td></tr><tr><td>lr=100.0</td><td>26.271</td><td>2.450e-23</td><td>很快到 0</td></tr><tr><td>lr=1000.0</td><td>26.271</td><td>2.435e+18</td><td>发散（loss 变大）</td></tr></tbody></table>
+<p>二次目标的梯度随参数线性增长，所以学习率一大就会冲过头。lr=1 十步只从 26.27 降到 21.74；lr=10 稳定下降；
+lr=100 几步就到 0；lr=1000 第一步就变成 9.5×10³，之后一路发散到 10¹⁸。稳定和最快不是一个点，
+最佳学习率通常就在稳定性的边缘。</p>
+<figure><img src="figures/m3_sgd.png" style="width:68%"><figcaption>图 4-1　不同学习率的 SGD 损失（对数纵轴）。</figcaption></figure>
+<p>AdamW 的一维回归从 <b>6.2433</b> 降到 <b>0.00400</b>（100 步，lr=0.05），说明更新方向和
+偏差修正是对的。</p>
+<figure><img src="figures/m3_adamw.png" style="width:60%"><figcaption>图 4-2　AdamW 的 toy 回归损失。</figcaption></figure>
+<figure><img src="figures/m3_schedule.png" style="width:60%"><figcaption>图 4-3　warmup+cosine 学习率（Tw=10, Tc=100）。</figcaption></figure>
+<p>日程的边界我也检查了：<code>cosine_schedule(0, 1.0, 0.1, 0, 10) = 1.0</code>（没有 warmup 时第 0 步就是峰值）；
 <code>(0, Tw=2) = 0</code>；<code>(2, Tw=2) = 1.0</code>；<code>(10) = 0.1</code>；<code>(11) = 0.1</code>（超过 Tc 保持 min_lr）。</p>
 
-<h3>3.4 理解问答</h3>
-<div class="box"><div class="box-title">(a) 为什么 backward 前要清零梯度？</div>
-<p>PyTorch 的 <code>.grad</code> 默认是<b>累加</b>而不是覆盖：若不清零，第 t 步的梯度会混入前几步的梯度，
-等价于“对历史梯度做无衰减求和”，更新方向和幅度都会错。训练框架因此每次更新前调用
-<code>optimizer.zero_grad(set_to_none=True)</code>；梯度累积时则故意在多个 microbatch 之间<b>不清零</b>，
-在最后一次反传后统一裁剪并 <code>step()</code> 一次。</p></div>
+<h3>4.5 问题回答</h3>
+<h4>为什么 backward 之前要清零梯度？</h4>
+<p>PyTorch 的 <code>.grad</code> 默认是累加的。不清零的话，第 t 步的梯度会混进前面几步的梯度，等于对历史梯度做无衰减求和。
+所以每次更新前要 <code>optimizer.zero_grad()</code>；梯度累积的时候是故意不清零，等所有 microbatch 反传完再统一裁剪和 step。</p>
 
-<div class="box"><div class="box-title">(b) 哪些变量是优化器状态？AdamW 为什么有额外内存？</div>
-<p>每个参数的状态包括：步数 <code>t</code>、一阶矩 <code>m</code>、二阶矩 <code>v</code>（与参数同形状）；
-超参数 <code>lr/betas/eps/weight_decay</code> 保存在 param group 中。SGD 只需参数和梯度，
-AdamW 还要为每个参数额外保存 m 与 v 两份同形状张量，所以显存占用约为 SGD 的 2–3 倍
-（FP32 下参数 4P、梯度 4P、m 4P、v 4P，合计约 16P 字节）。这就是本作业 8.33M 参数模型
-仅优化器状态就要 ≈133 MB 的原因，而 AdamW 的更新本身几乎不增加 FLOPs（远小于矩阵乘）。</p></div>
+<h4>哪些是优化器状态？AdamW 为什么更占显存？</h4>
+<p>每个参数的状态有步数 t、一阶矩 m、二阶矩 v（m、v 和参数同形状），超参数 lr/betas/eps/weight_decay 在 param group 里。
+SGD 只要参数和梯度，AdamW 还要给每个参数存 m 和 v，所以 FP32 下参数 4P、梯度 4P、m 4P、v 4P，一共约 16P 字节。
+我这个 8.33M 参数模型光这些就约 133 MB。</p>
 
-<div class="box"><div class="box-title">(c) warmup 的作用</div>
-<p>训练初期参数随机、AdamW 的二阶矩估计还很不准，若直接用最大学习率，更新幅度会被 <code>1/√v</code> 放大，
-容易一步走坏甚至发散。warmup 让学习率从 0 线性升到 αmax，给 m/v 估计留出预热时间；
-随后 cosine 衰减让后期步长变小，便于收敛到更平坦的区域。若 <code>Tw=0</code>，实现直接进入 cosine 分支，不会除以 0。</p></div>
+<h4>warmup 有什么用？</h4>
+<p>刚开始训练时参数是随机的，AdamW 的二阶矩估计还很不准，直接用最大学习率的话更新幅度会被 <code>1/√v</code> 放大，
+容易一步走坏。warmup 让学习率从 0 慢慢升到 max_lr，给 m、v 一点预热时间。如果 warmup_steps=0，
+我的实现会直接走 cosine 分支，不会除以 0。</p>
 
-<div class="box"><div class="box-title">(d) 梯度裁剪对方向和长度的影响</div>
-<p>裁剪把<b>所有参数梯度拼成一个向量</b>求全局 L2 范数 r：若 r ≤ M 则完全不动；若 r &gt; M 则整体乘以
-<code>M/(r+1e−6)</code>。乘正标量不改变方向，只把长度压到约 M，因此它保留了各参数之间的相对比例，
-不会像“逐参数裁剪”那样扭曲方向。测试中 <code>p.grad=3, q.grad=4</code>，r=5，M=2.5 时缩放 0.5，
-得到 1.5 和 2.0（比值仍为 3:4）；M=10 时梯度完全不变。</p></div>
+<h4>梯度裁剪对方向和长度的影响</h4>
+<p>把所有参数的梯度拼成一个向量求范数 r：r 不超过 max_norm 就不动，超过了就整体乘 <code>max_norm/(r+1e-6)</code>。
+乘正数不改变方向，只把长度压到 max_norm 附近。测试里 p.grad=3、q.grad=4，r=5、max_norm=2.5 时缩放 0.5，
+得到 1.5 和 2.0，比值还是 3:4；max_norm=10 时梯度完全不变。</p>
 
-<h3>3.5 显存估算</h3>
-<p>若模型有 P 个 FP32 参数，参数、梯度、m、v 各约 4P 字节，合计 <b>≈16P 字节</b>。
-本作业模型 P=8,333,568，则约 133 MB；再乘以 batch 的激活与临时结果（注意力 <code>[B,H,T,T]</code>、
-SwiGLU 中间 <code>[B,T,F]</code> 等）才是峰值占用。16P 的估算<b>不含</b>激活、autograd 保存的中间张量、
-cuDNN/分配器缓存、CUDA context 以及 RoPE 的固定缓存，因此不能当作峰值显存预测；
-本机是 CPU，实际用 <code>peak_cuda_bytes = null</code> 记录“无 CUDA 统计”。</p>
+<h3>4.6 显存估算</h3>
+<p>P 个 FP32 参数，参数、梯度、m、v 各 4P 字节，合计约 <b>16P</b>，我这个模型约 133 MB。这个数不包括激活、
+autograd 保存的中间张量、CUDA context 等，所以不能直接当峰值显存。本机没有 CUDA，
+所以 <code>peak_cuda_bytes</code> 记的是 null。</p>
 
-<h2>4&nbsp;&nbsp;M4 训练并生成</h2>
-<p>本阶段把前三个阶段接成完整训练循环：next-token 采样、梯度累积、全局裁剪、验证、断点恢复，以及从最后位置 logits 自回归采样。
-新增 S1–S3（数据与训练/验证）和 G1–G3（采样）共 6 个 TODO。</p>
+<h2>5&nbsp;&nbsp;训练、恢复和生成</h2>
+<p>这一阶段把前面几部分接成一个能跑的循环：从数据里采 next-token 窗口、梯度累积、验证、保存和恢复，以及
+用最后位置的 logits 自回归生成。我补了 S1–S3 和 G1–G3 六个 TODO。</p>
 
-<h3>4.1 实现位置</h3>
-<table class=""><colgroup><col style="width:7%"><col style="width:33%"><col style="width:60%"></colgroup><thead><tr><th>TODO</th><th>文件:函数</th><th>实现要点</th></tr></thead><tbody><tr><td>S1</td><td><code>training_lab_code/data.py:get_batch</code></td><td>对每个起点 s 取 <code>x=data[s:s+T]</code>、<code>y=data[s+1:s+T+1]</code>，堆叠后转 long 张量并搬设备。</td></tr><tr><td>S2</td><td><code>training_lab_code/student.py:train_step</code></td><td><code>zero_grad</code> → 每个 microbatch 前向并 <code>(loss/n).backward()</code> → 全局裁剪 → 一次 <code>optimizer.step()</code>；loss 非有限时抛 <code>FloatingPointError</code> 且不更新；返回未除累积数的 batch loss 均值。</td></tr><tr><td>S3</td><td><code>student.py:weighted_validation_loss</code></td><td><code>Σ(loss_b·tokens_b)/Σtokens_b</code>，避免最后一个小 batch 被等权平均抬高。</td></tr><tr><td>G1</td><td><code>generation_lab_code/sampling.py:last_logits</code></td><td>取 <code>logits[:, -1, :]</code>。</td></tr><tr><td>G2</td><td><code>sampling.py:temperature_probabilities</code></td><td>先 <code>logits/τ</code> 再复用 T6 softmax。</td></tr><tr><td>G3</td><td><code>sampling.py:nucleus_keep</code></td><td>按降序概率的“不含自身前缀和 &lt; top_p”生成 mask，保证首次跨过阈值的 token 被保留。</td></tr></tbody></table>
+<h3>5.1 代码位置</h3>
+<table class=""><colgroup><col style="width:7%"><col style="width:30%"><col style="width:63%"></colgroup><thead><tr><th>TODO</th><th>文件 / 函数</th><th>做法</th></tr></thead><tbody><tr><td>S1</td><td><code>data.py:get_batch</code></td><td>对每个起点 s 取 <code>x=data[s:s+T]</code>、<code>y=data[s+1:s+T+1]</code>，堆起来转成 long 张量放设备。</td></tr><tr><td>S2</td><td><code>student.py:train_step</code></td><td>先 zero_grad，再对每个 microbatch 求 loss、除以 microbatch 数后 backward，全部完事再裁剪和 step。</td></tr><tr><td>S3</td><td><code>student.py:weighted_validation_loss</code></td><td>按 token 数加权：<code>Σ(loss·tokens)/Σtokens</code>。</td></tr><tr><td>G1</td><td><code>sampling.py:last_logits</code></td><td>取 <code>logits[:, -1, :]</code>。</td></tr><tr><td>G2</td><td><code>sampling.py:temperature_probabilities</code></td><td>先 <code>logits/τ</code> 再复用 softmax。</td></tr><tr><td>G3</td><td><code>sampling.py:nucleus_keep</code></td><td>按概率从高到低累加，保留到累计概率第一次达到 top_p 的那个 token 为止。</td></tr></tbody></table>
 
-<h3>4.2 正确性验收</h3>
+<h3>5.2 测试</h3>
 <pre>$ python -m lab_tools.check m4
-milestone_tests/test_m4.py .......   [prepare 保持 ID、shift/加权验证、梯度累积、采样边界、EOS/上下文、端到端恢复、过拟合]
-tests/test_data.py .                 [get_batch 与 PDF 适配器]
-tests/test_serialization.py .        [checkpoint 保存/加载]
+milestone_tests/test_m4.py .......   [prepare、shift、梯度累积、采样边界、EOS、端到端、恢复、过拟合]
+tests/test_data.py .                 [get_batch]
+tests/test_serialization.py .        [checkpoint]
 ============================= 86 passed in 4.52s ==============================</pre>
-<p><b>输入/目标错一位的例子：</b><code>data = arange(10)</code>，<code>B=2, T=3, starts=[0,6]</code> 时
-<code>x = [[0,1,2],[6,7,8]]</code>，<code>y = [[1,2,3],[7,8,9]]</code>；<code>y</code> 的每个位置都是 <code>x</code> 对应位置的下一 token，
-最后一个目标 <code>data[s+T]</code> 仍然可索引，因为 <code>s ≤ len(data)−T−1</code>。</p>
-<p><b>固定 batch 过拟合：</b><code>verify_training</code> 用 2×16 的固定 batch、lr=0.01 训练 100 步，
-loss 从 <b>5.6869</b> 降到 <b>0.000534</b>；
-这证明 S1/S2 的前向、损失、反传、裁剪和 step 串起来确实在优化同一个目标。</p>
-<p><b>连续训练 vs 保存-恢复：</b>先用相同种子训练 3 步并保存 checkpoint，再各自训练 3 步；
-连续分支与“恢复分支”的参数最大绝对差为 <b>0.000000000</b>（要求 ≤1e−6），
-3 步 loss 也逐位一致。恢复的内容包括模型权重、AdamW 的 <code>state_dict</code>（t/m/v）以及 Python/NumPy/Torch 随机数状态；
-只加载权重而不恢复优化器状态，前后几步的更新幅度会不同，因此不被视为完整恢复。</p>
-<p><b>梯度累积 vs 一次大 batch：</b>同一个模型和同一份 (x,y)，一次 <code>train_step([(x,y)])</code> 与拆成两个
-microbatch 的 <code>train_step([(x[:2],y[:2]), (x[2:],y[2:])])</code> 反传后，loss 与参数在
-<code>atol=2e−6</code> 内一致——因为两侧的梯度都是 <code>(loss₁+loss₂)/2</code> 的均值，且只在最后 step 一次。</p>
+<p>shift 的测试很直观：<code>data=arange(10)</code>、<code>B=2, T=3, starts=[0,6]</code> 时
+<code>x=[[0,1,2],[6,7,8]]</code>、<code>y=[[1,2,3],[7,8,9]]</code>，y 正好是每个位置的下一个 token。</p>
+<p>固定 batch 过拟合：<code>verify_training</code> 用 2×16 的同一批数据、lr=0.01 训练 100 步，
+loss 从 <b>5.6869</b> 降到 <b>0.000534</b>。
+连续训练和“训 3 步→保存→恢复→再训 3 步”的参数最大差是 <b>0.000000000</b>，
+恢复的东西包括模型权重、优化器状态（t/m/v）和 Python/NumPy/Torch 的随机数状态。</p>
+<p>梯度累积我也和一次大 batch 对了：一次 <code>train_step([(x,y)])</code> 和拆成两个 microbatch 的结果在
+<code>atol=2e-6</code> 内一致。</p>
 
-<h3>4.3 短训练实验</h3>
-<p>课程平台未发放正式数据目录，因此我用自己 M1 的 10K tokenizer 在 TinyStories 前 100 MB 上按文档边界
-准备了 <code>cs336-course-data-v1</code> 数据（train 21,649,748 tokens / valid 3,820,891 tokens）。这一点很重要：
-<b>数据与 tokenizer 是自己生成的</b>，与平台正式数据的 loss 数值不可直接比较，但同一份数据内部的对照是有效的。</p>
-<table class=""><colgroup><col style="width:30%"><col style="width:70%"></colgroup><thead><tr><th>项目</th><th>值</th></tr></thead><tbody><tr><td>数据身份（manifest SHA-256）</td><td><code>97d69116b7f06608e0a71711f226407c…</code></td></tr><tr><td>tokenizer SHA-256</td><td><code>325ac2b4bcd35ee36f68e6da8d1e8d01…</code></td></tr><tr><td>模型</td><td>V=10000, T=256, D=256, L=4, H=8, F=704, SwiGLU, pre-norm, RoPE</td></tr><tr><td>参数量</td><td>8,333,568</td></tr><tr><td>训练步数 × 每步 token</td><td>500 × 8,192 = 4,096,000 tokens</td></tr><tr><td>学习率日程</td><td>αmax=0.001, αmin=0.0001, warmup=20, schedule=500 步</td></tr><tr><td>精度 / 设备 / 线程</td><td>fp32（无 CUDA，BF16 分支未用）/ cpu / 16</td></tr><tr><td>总耗时（含验证与保存）</td><td>1080.0 s（≈18.0 min）</td></tr><tr><td>吞吐</td><td>3793 tokens/s</td></tr><tr><td>初始 / 最终验证 loss</td><td>9.2174 → <b>2.8487</b>（perplexity ≈ 17.3）</td></tr><tr><td>验证范围</td><td>验证集前部不重叠窗口，context=256, batch=8, 32 个 batch（65,536 tokens）</td></tr></tbody></table>
-<figure><img src="figures/m4_pilot_curve.png" style="width:82%"><figcaption>图 4-1　M4 pilot：训练损失（灰）与固定验证窗口损失（蓝）随训练 token 数变化。</figcaption></figure>
-<p>验证 loss 从随机初始化的 <b>9.217</b>（接近 ln(10000)=9.21）降到 <b>2.849</b>，
-曲线单调下降且与训练 loss 没有明显分叉，说明模型在同分布验证集上确实学到了东西，而不是只记住了 batch。
-4.1M tokens 对 8.33M 参数的模型来说仍是“欠训练”：曲线末端尚未完全持平，继续训练应还能下降。
-本机单步约 2.16 s（8192 token/步），受 CPU 矩阵乘吞吐限制，这解释了为什么没有跑课程示例的 40.96M token 规模。</p>
+<h3>5.3 短训练</h3>
+<p>课程平台这次没有发放正式数据目录，所以数据是我用 M1 的 10K 词表在 TinyStories 前 100 MB 上自己准备的
+（train 21,649,748 token / valid 3,820,891 token）。这点要说明：数据、词表都和课程统一数据不同，
+loss 不能直接和排行榜比，但同一份数据内部的对比是有效的。</p>
+<table class=""><colgroup><col style="width:26%"><col style="width:74%"></colgroup><thead><tr><th>项目</th><th>值</th></tr></thead><tbody><tr><td>数据身份</td><td><code>97d69116b7f06608e0a71711f226407c…</code></td></tr><tr><td>tokenizer SHA-256</td><td><code>325ac2b4bcd35ee36f68e6da8d1e8d01…</code></td></tr><tr><td>模型</td><td>V=10000, T=256, D=256, L=4, H=8, F=704</td></tr><tr><td>参数量</td><td>8,333,568</td></tr><tr><td>训练</td><td>500 步 × 8,192 token = 4,096,000</td></tr><tr><td>学习率</td><td>max=0.001, min=0.0001, warmup=20, schedule=500 步</td></tr><tr><td>精度 / 设备</td><td>fp32 / cpu（16 线程）</td></tr><tr><td>总耗时</td><td>1080.0 s（约 18.0 min）</td></tr><tr><td>吞吐</td><td>3793 token/s</td></tr><tr><td>验证 loss</td><td>9.2174 → <b>2.8487</b>（perplexity ≈ 17.3）</td></tr><tr><td>验证范围</td><td>context=256, batch=8, 32 个 batch（65,536 token）</td></tr></tbody></table>
+<figure><img src="figures/m4_pilot_curve.png" style="width:80%"><figcaption>图 5-1　训练损失（灰）和验证损失（蓝）随 token 数的变化。</figcaption></figure>
+<p>验证 loss 从初始化的 <b>9.217</b>（接近 ln(10000)=9.21）降到 <b>2.849</b>，曲线一直往下，
+训练和验证也没有明显分叉，说明模型是在同分布上真的学到了东西。不过 4.1M token 对 8.33M 参数还是欠训练，
+曲线末尾还没完全平。本机一步大约 2.16 s（8192 token/步），
+这也是我没跑课程示例 40.96M token 规模的原因。</p>
 
-<h3>4.4 生成实验</h3>
-<p>用最终 checkpoint（step 500）在固定 prompt、固定种子下生成：</p>
+<h3>5.4 生成</h3>
+<p>用最后的 checkpoint 在固定 prompt、固定种子下生成：</p>
 <pre>prompt = 'Once upon a time'   max_new_tokens = 128
 temperature = 1.0   top_p = 0.9   seed = 42
-generation = 'Once upon a time, there was a little girl named Lily. She lived in a big sea with her mom. She liked to worry too. She would run to the watch her mom. They loved to walk in the store and look up. One day, Mia went to the park to play outside. She saw it and asked, "Can you help me find my doll?" asked. Her mom said, "You have a big climb on the air and my toy car hurt." Mia hugged and said, "You must be nice and special!" She felt sad, but she wanted to be the best, but he told her that he was a'</pre>
-<p>同一 prompt 在 40 步 debug 模型上的输出作为对照（说明流程通了但模型还没学会语言）：</p>
+Once upon a time, there was a little girl named Lily. She lived in a big sea with her mom. She liked to worry too. She would run to the watch her mom. They loved to walk in the store and look up. One day, Mia went to the park to play outside. She saw it and asked, "Can you help me find my doll?" asked. Her mom said, "You have a big climb on the air and my toy car hurt." Mia hugged and said, "You must be nice and special!" She felt sad, but she wanted to be the best, but he told her that he was a</pre>
+<p>作为对照，同样 prompt 在只训了 40 步的 debug 模型上输出是这样的（流程通了，但模型还没学会语言）：</p>
 <pre>'Once upon a time� to a\x08ɀme]�� very_�+small�oundB�" w̘M��"�\x12me��en�i8�{ appy{ve]c The4��fj3� to�.�\x13ll���'</pre>
-<p>生成循环的关键点：<code>generate</code> 每次把当前序列喂给模型，只取<b>最后一个位置</b>的 logits
-<code>[B,V]</code>；温度 τ 缩放后再 softmax，得到 <code>p_i = exp(z_i/τ)/Σexp(z_j/τ)</code>，τ 越大分布越平；
-之后按概率降序累计，保留达到 <code>top_p</code> 的最短前缀并重新归一化，再 <code>multinomial</code> 采样。
-若采样到 <code>eos_id</code>（本数据为 256，即 <code>&lt;|endoftext|&gt;</code>）立即停止；生成的上下文超过
-<code>context_length</code> 时，只保留最近 256 个 token，并把这些位置重新从 0 编号（简化的滑动窗口，不使用 KV cache）。</p>
+<p>生成时每次只取最后一个位置的 logits；温度 τ 先除到 logits 上再 softmax，τ 越大分布越平；top-p 是按概率排序后
+保留最短的前缀，保留下来再重新归一化采样。采到 <code>eos_id</code>（本数据是 256，也就是
+<code>&lt;|endoftext|&gt;</code>）就停。上下文超过 256 时只留最近 256 个 token，位置重新从 0 编号，
+没有用 KV cache。</p>
 
-<h3>4.5 排错记录</h3>
-<pre># 问题 1：A1 首次运行直接 NameError
+<h3>5.5 我踩过的坑</h3>
+<pre># 坑 1：A1 第一次跑就 NameError
 $ python -m pytest tokenizer_lab_tests/test_naive.py -q
-E   NameError: name 'adjacent_pairs' is not defined        # naive.py:count_pairs
-# 证据：只有 count_pairs 失败，A2–A4 与 C 部分测试通过 → 排除算法错误，定位到导入缺失
-# 修复：from .common import ..., adjacent_pairs
-# 复跑：2 failed → 21 passed（M1 全量 49 passed）
+E   NameError: name 'adjacent_pairs' is not defined
+# 只有 count_pairs 挂，A2-A4 和 C 部分都过，所以不是算法问题，是忘了 import
+# 修：from .common import ..., adjacent_pairs
+# 再跑：21 passed（M1 全量 49 passed）
 
-# 问题 2：配置文件被 Windows 记事本式 UTF-8 BOM 污染
+# 坑 2：配置文件的 BOM
 $ python -m lab_tools.train --config var/bench.json ...
 json.decoder.JSONDecodeError: Unexpected UTF-8 BOM (line 1 column 1)
-# 证据：lab_tools.configuration 用 utf-8 严格读取；PowerShell Set-Content -Encoding utf8 写入 BOM
-# 修复：配置一律用 ASCII / utf-8-no-BOM 写入，之后同一命令正常跑完 10 步基准</pre>
-<p>两个问题都不是“把测试改掉”能解决的：第一个是真实的依赖导入错误，第二个是环境/编码问题。
-修复都只改实现或输入文件，没有改动任何测试期望值。</p>
+# 原因：Windows PowerShell 的 Set-Content -Encoding utf8 写了 BOM，配置读取用的是严格 utf-8
+# 修：配置用 ASCII 写，之后同一命令能跑完</pre>
+<p>这两处我都只改了实现或者输入文件，没有动测试。</p>
 
-<h3>4.6 流程理解</h3>
-<p>以 <code>train_step</code> 为例（S2 的核心），它做的是一次完整的参数更新：</p>
+<h3>5.6 一段训练代码</h3>
+<p><code>train_step</code> 是我觉得最能反映训练流程的一段：</p>
 <pre>def train_step(model, optimizer, batches, max_norm=1.0, precision="fp32"):
-    optimizer.zero_grad(set_to_none=True)          # 1) 清掉上一步残留
+    optimizer.zero_grad(set_to_none=True)
     total = 0.0
-    for x, y in batches:                           # 2) 梯度累积
+    for x, y in batches:
         loss = forward_loss(model, x, y, precision)
         if not torch.isfinite(loss):
-            raise FloatingPointError(...)          # 3) 非有限立即停
-        (loss / len(batches)).backward()           # 4) 每个 micro-batch 只贡献 1/n
+            raise FloatingPointError("训练损失非有限")
+        (loss / len(batches)).backward()
         total += loss.detach().item()
-    clip_gradients(model.parameters(), max_norm)   # 5) 全局裁剪
-    optimizer.step()                               # 6) 只更新一次
+    clip_gradients(model.parameters(), max_norm)
+    optimizer.step()
     return total / len(batches)</pre>
-<p>验证时确认的不变量：<b>累积 n 个 microbatch 与一次 n 倍大 batch 的更新等价</b>。这既由单元测试保证
-（loss 与参数在 2e−6 内一致），也能解释清楚为什么第 4 步要除以 <code>len(batches)</code>：
-交叉熵本身已经是 batch 内平均，若不除就会把梯度放大 n 倍，与单次大 batch 不等价。</p>
+<p>我验证过的不变量是“累积 n 个 microbatch 和一次 n 倍大 batch 的更新等价”。这也解释了为什么第 4 步要除以
+<code>len(batches)</code>：交叉熵已经是 batch 内平均了，不除的话梯度会放大 n 倍。</p>
 
-<h2>5&nbsp;&nbsp;M5 优化研究：受控对照实验</h2>
-<p>M5 的目标不是“刷低 loss”，而是提出一个可检验的优化假设，在<b>只改变一个变量</b>的前提下与可靠基线比较，
-并如实解释结果（包括没有提升的情况）。</p>
+<h2>6&nbsp;&nbsp;我做的优化实验</h2>
+<p>M5 没有规定必须做哪个方向。我想先看最基础的一个问题：在这个小模型、短预算的情况下，学习率是不是还可以再大一点。
+所以我比较了“只改 max_lr”的两次训练，其他都保持一样。</p>
 
-<h3>5.1 假设与计划</h3>
-<div class="box"><div class="box-title">研究问题与假设</div>
-<p><b>在固定 4.10M 训练 token 的预算下，把 AdamW 的峰值学习率从 1e-3 提高到 2e-3，能否降低验证损失？</b></p>
+<h3>6.1 想验证什么</h3>
+<p><b>问题：</b>在固定 4.10M 训练 token 的预算下，把 AdamW 的峰值学习率从 1e-3 提高到 2e-3，能否降低验证损失？</p>
 <p>模型只有 8.33M 参数、训练量仅 4.10M token，明显处于欠训练区：验证损失还在快速下降，远未收敛。AdamW 的有效步长与 αmax 成正比，因此在相同 token 预算内提高 αmax 应该走得更远、验证损失更低；风险是早期不稳定或后期过冲。150 步前缀试跑（seed 42、相同数据、相同 500 步日程的前缀）中，2e-3 的验证损失为 3.2049，优于 1e-3 的 3.4298，因此选择它进入完整对照。</p>
-</div>
-<table class=""><colgroup><col style="width:22%"><col style="width:78%"></colgroup><thead><tr><th>项目</th><th>设定</th></tr></thead><tbody><tr><td>唯一改变</td><td>仅将 max_lr 从 1e-3 改为 2e-3；min_lr、warmup、schedule_steps、batch、模型结构与数据全部保持不变</td></tr><tr><td>保持不变</td><td>数据与 tokenizer（同一 manifest）、模型其余超参、随机种子 42、训练 token 数、验证窗口（context=256、batch=8、32 个 batch）、优化器超参、学习率日程</td></tr><tr><td>比较方式</td><td>相同训练 token 数（tokens 对照），另外报告实际耗时</td></tr><tr><td>主指标</td><td>最终验证交叉熵（固定验证窗口）；辅指标为吞吐与生成文本</td></tr><tr><td>预期</td><td>候选的验证损失低于基线；若更高或出现非有限损失，则说明该规模下 1e-3 已接近稳定性边界。</td></tr></tbody></table>
-<p>计划：先用 150 步的<b>前缀试跑</b>（沿用 500 步日程，因此学习率轨迹与正式运行的前 150 步一致）比较几类候选，
-再选最有依据的一个跑完整 500 步。试跑只用于筛方向，最终结论只基于两次完整运行的对照。</p>
+<table class=""><colgroup><col style="width:20%"><col style="width:80%"></colgroup><thead><tr><th>项目</th><th>设定</th></tr></thead><tbody><tr><td>唯一改变</td><td>仅将 max_lr 从 1e-3 改为 2e-3；min_lr、warmup、schedule_steps、batch、模型结构与数据全部保持不变</td></tr><tr><td>保持不变</td><td>数据与 tokenizer、模型结构和其余超参、种子 42、训练 token 数、验证窗口、优化器超参、学习率日程</td></tr><tr><td>比较方式</td><td>相同训练 token 数（另外记录耗时）</td></tr><tr><td>主指标</td><td>最终验证 loss</td></tr></tbody></table>
+<p>我先做了 150 步的试跑来筛方向（沿用 500 步的日程，所以学习率轨迹和正式运行的前 150 步一样），
+选完之后再各跑完整的 500 步。试跑只用来选方向，最后的结论只看两次完整运行。</p>
 
-<h3>5.2 探索性试跑</h3>
-<p>四组试跑都从相同初始化（seed 42）出发、每步 8192 token、150 步共 1,228,800 token，使用 8 个 CPU 线程并行运行，
-因此试跑的墙钟时间受资源竞争影响，只用来比较 loss，不作为性能结论。</p>
-<table class=""><colgroup><col style="width:16%"><col style="width:30%"><col style="width:16%"><col style="width:13%"><col style="width:11%"><col style="width:14%"></colgroup><thead><tr><th>试跑</th><th>改动</th><th>训练 tokens</th><th>验证 loss</th><th>耗时 s</th><th>结论</th></tr></thead><tbody><tr><td>baseline</td><td>无改动</td><td>1,228,800</td><td>3.4298</td><td>864.0</td><td>基线</td></tr><tr><td>lr2</td><td>αmax 1e-3 → 2e-3</td><td>1,228,800</td><td>3.2049</td><td>863.1</td><td>优于基线 0.2249</td></tr><tr><td>nope</td><td>关闭 RoPE（use_rope=False）</td><td>1,228,800</td><td>3.7303</td><td>828.6</td><td>差于基线 0.3004</td></tr><tr><td>tie</td><td>共享输入/输出 embedding（tie_embeddings=True）</td><td>1,228,800</td><td>5.7279</td><td>1006.3</td><td>差于基线 2.2980</td></tr></tbody></table>
-<figure><img src="figures/m5_trials.png" style="width:82%"><figcaption>图 5-1　探索性试跑的验证损失（150 步，500 步日程的前缀）。</figcaption></figure>
-<p><b>试跑解读：</b>(1) 关闭 RoPE 后验证 loss 比基线高约 0.30，说明在 256 上下文、1.2M token 时位置信息已经有用，
-移除它会让模型退化为“词袋式”的下一词预测；(2) 共享输入/输出 embedding 的结果最差（高约 2.30），
-这不是“权重共享没用”的证据，而是<b>初始化尺度不匹配</b>：框架把 embedding 初始化为 N(0,1)，
-共享后 lm_head 的 logits 尺度被放大，训练早期 loss 长期停在 5–8 附近，150 步内没有恢复；
-公平的 tying 实验需要同时缩小初始化（例如 1/√D）或单独初始化，本报告没有把它选为候选；
-(3) 把峰值学习率从 1e-3 提高到 2e-3 在 150 步时把 loss 从 3.43 降到 3.20，是四组里唯一明显更好的方向，
-因此选它作为完整对照的候选。</p>
+<h3>6.2 先做试跑</h3>
+<p>四组试跑都从相同初始化（seed 42）开始，每步 8192 token，150 步共 1,228,800 token；四个进程并行跑、每个 8 线程，
+所以时间是受竞争影响的，只能用来比 loss 高低，不能比快慢。</p>
+<table class=""><colgroup><col style="width:16%"><col style="width:30%"><col style="width:16%"><col style="width:13%"><col style="width:11%"><col style="width:14%"></colgroup><thead><tr><th>试跑</th><th>改动</th><th>训练 tokens</th><th>验证 loss</th><th>耗时 s</th><th>对比</th></tr></thead><tbody><tr><td>baseline</td><td>无改动</td><td>1,228,800</td><td>3.4298</td><td>864.0</td><td>基线</td></tr><tr><td>lr2</td><td>αmax 1e-3 → 2e-3</td><td>1,228,800</td><td>3.2049</td><td>863.1</td><td>优于基线 0.2249</td></tr><tr><td>nope</td><td>关闭 RoPE（use_rope=False）</td><td>1,228,800</td><td>3.7303</td><td>828.6</td><td>差于基线 0.3004</td></tr><tr><td>tie</td><td>共享输入/输出 embedding（tie_embeddings=True）</td><td>1,228,800</td><td>5.7279</td><td>1006.3</td><td>差于基线 2.2980</td></tr></tbody></table>
+<figure><img src="figures/m5_trials.png" style="width:80%"><figcaption>图 6-1　四组试跑的验证损失（对数纵轴）。</figcaption></figure>
+<p>我的理解是：(1) 关掉 RoPE 后 loss 反而高了约 0.30，说明 256 的上下文里位置信息已经有用；
+(2) 共享输入和输出 embedding 的结果最差（高约 2.30），但我觉得这不是“共享没用”的结论，而是初始化尺度不匹配：
+框架的 embedding 初始化是 N(0,1)，共享之后输出 logits 被放大，训练早期 loss 一直卡在 5–8，
+150 步都没恢复。如果要做公平的 tying 实验，应该同时把初始化改小；(3) 把学习率从 1e-3 加到 2e-3 是四组里
+唯一明显更好的方向，所以我就选了它。</p>
 
-<h3>5.3 基线与候选的结果</h3>
-<table class=""><colgroup><col style="width:10%"><col style="width:27%"><col style="width:10%"><col style="width:12%"><col style="width:9%"><col style="width:11%"><col style="width:9%"><col style="width:8%"></colgroup><thead><tr><th>运行</th><th>改动</th><th>参数量</th><th>训练 tokens</th><th>耗时 s</th><th>验证 loss</th><th>tokens/s</th><th>峰值显存</th></tr></thead><tbody><tr><td>baseline</td><td>无（默认 SwiGLU + RoPE + pre-norm，无权重共享）</td><td>8,333,568</td><td>4,096,000</td><td>1006.5</td><td><b>2.8487</b></td><td>4069</td><td>null（CPU）</td></tr><tr><td>candidate</td><td>仅将 max_lr 从 1e-3 改为 2e-3；min_lr、warmup、schedule_steps、batch、模型结构与数据全部保持不变</td><td>8,333,568</td><td>4,096,000</td><td>800.6</td><td><b>2.6235</b></td><td>5116</td><td>null（CPU）</td></tr></tbody></table>
-<p>两次运行使用同一份数据（data identity 相同）、相同验证窗口与相同种子；候选相对基线的验证 loss 变化为
+<h3>6.3 正式对比</h3>
+<table class=""><colgroup><col style="width:10%"><col style="width:24%"><col style="width:10%"><col style="width:12%"><col style="width:9%"><col style="width:11%"><col style="width:9%"><col style="width:9%"></colgroup><thead><tr><th>运行</th><th>改动</th><th>参数量</th><th>训练 tokens</th><th>耗时 s</th><th>验证 loss</th><th>token/s</th><th>峰值显存</th></tr></thead><tbody><tr><td>baseline</td><td>无改动</td><td>8,333,568</td><td>4,096,000</td><td>1006.5</td><td><b>2.8487</b></td><td>4069</td><td>null（CPU）</td></tr><tr><td>candidate</td><td>仅将 max_lr 从 1e-3 改为 2e-3；min_lr、warmup、schedule_steps、batch、模型结构与数据全部保持不变</td><td>8,333,568</td><td>4,096,000</td><td>800.6</td><td><b>2.6235</b></td><td>5116</td><td>null（CPU）</td></tr></tbody></table>
+<p>两次运行用的是同一份数据、同一个验证窗口和同一个种子；候选的验证 loss 变化是
 <b>-0.2251</b>
-（相对变化 -7.90%）。</p>
+（相对 -7.90%）。</p>
 <table>
-<tr><th style="width:24%">项目</th><th>baseline</th><th>candidate</th></tr>
+<tr><th style="width:22%">项目</th><th>baseline</th><th>candidate</th></tr>
 <tr><td>模型</td><td>D=256, L=4, H=8, F=704,
-    use_rope=True, tie=False</td>
+    use_rope=True</td>
     <td>D=256, L=4, H=8, F=704,
-    use_rope=True, tie=False</td></tr>
+    use_rope=True</td></tr>
 <tr><td>batch × 累积 × context</td><td>8 × 4 × 256</td>
     <td>8 × 4 × 256</td></tr>
-<tr><td>总步数 / 日程步数</td><td>500 / 500</td>
+<tr><td>步数 / 日程</td><td>500 / 500</td>
     <td>500 / 500</td></tr>
-<tr><td>αmax / αmin / warmup</td><td>0.001 / 0.0001 / 20</td>
+<tr><td>max_lr / min_lr / warmup</td><td>0.001 / 0.0001 / 20</td>
     <td>0.002 / 0.0001 / 20</td></tr>
 <tr><td>最终 perplexity</td><td>17.3</td><td>13.8</td></tr>
-<tr><td>status</td><td>complete</td><td>complete</td></tr>
 </table>
 
-<h3>5.4 曲线与生成比较</h3>
-<figure><img src="figures/m5_tokens.png" style="width:82%"><figcaption>图 5-2　验证 loss 随训练 token 数变化（相同 token 数对照）。</figcaption></figure>
-<figure><img src="figures/m5_time.png" style="width:82%"><figcaption>图 5-3　验证 loss 随墙钟时间变化（各自单进程运行，16 线程）。</figcaption></figure>
-<p>生成比较使用相同 prompt、相同 max_new_tokens / temperature / top_p / seed，原始文本如下（不做挑选）：</p>
-<table class=""><colgroup><col style="width:14%"><col style="width:86%"></colgroup><thead><tr><th>运行</th><th>生成文本</th></tr></thead><tbody><tr><td>baseline</td><td><code>Once upon a time, there was a little girl named Lily. She lived in a big sea with her mom. She liked to worry too. She would run to the watch her mom. They loved to walk in the store and look up. One day, Mia went to the park to play outside. She saw it and asked, "Can you help me find my doll?" asked. Her mom said, "You have a big climb on the air and my toy car hurt." Mia hugged and said, "You must be nice and special!" She felt sad, but she wanted to be the best, but he told her that he was a</code></td></tr><tr><td>candidate</td><td><code>Once upon a time, there was a little girl named Lily. She had a friend named Tim. Tim loved to play in the fountain. One day, while he was in a big cart, she saw a big structure. She picked it up and found some shiny rocks. Tim said, "Hi, I am Amy. I can look at the moon." Tim and the kitty felt very sad. They wanted to know what was inside. Tim smiled and said, "Thank you, Tim!" Max said, "I want to play on my computer, but I can't fly." They went to look for the big rock. From that day,</code></td></tr></tbody></table>
+<h3>6.4 曲线和生成</h3>
+<figure><img src="figures/m5_tokens.png" style="width:80%"><figcaption>图 6-2　验证 loss 随训练 token 数（相同 token 对照）。</figcaption></figure>
+<figure><img src="figures/m5_time.png" style="width:80%"><figcaption>图 6-3　验证 loss 随墙钟时间（两次单独跑）。</figcaption></figure>
+<p>生成用的是同样的 prompt、max_new_tokens、temperature、top_p 和 seed，原文如下，没有挑：</p>
+<table class=""><colgroup><col style="width:12%"><col style="width:88%"></colgroup><thead><tr><th>运行</th><th>生成文本</th></tr></thead><tbody><tr><td>baseline</td><td><code>Once upon a time, there was a little girl named Lily. She lived in a big sea with her mom. She liked to worry too. She would run to the watch her mom. They loved to walk in the store and look up. One day, Mia went to the park to play outside. She saw it and asked, "Can you help me find my doll?" asked. Her mom said, "You have a big climb on the air and my toy car hurt." Mia hugged and said, "You must be nice and special!" She felt sad, but she wanted to be the best, but he told her that he was a</code></td></tr><tr><td>candidate</td><td><code>Once upon a time, there was a little girl named Lily. She had a friend named Tim. Tim loved to play in the fountain. One day, while he was in a big cart, she saw a big structure. She picked it up and found some shiny rocks. Tim said, "Hi, I am Amy. I can look at the moon." Tim and the kitty felt very sad. They wanted to know what was inside. Tim smiled and said, "Thank you, Tim!" Max said, "I want to play on my computer, but I can't fly." They went to look for the big rock. From that day,</code></td></tr></tbody></table>
 
-<h3>5.5 解释与局限</h3>
-<p>在相同数据、相同种子、相同 4.096M token 预算下，候选把最终验证 loss 从 <b>2.8487</b>
-降到 <b>2.6235</b>（相对变化 -7.90%，perplexity
-17.3 → 13.8）。两条验证曲线在整个训练过程中没有交叉：
-候选在每个评估点（0.8M / 1.6M / 2.5M / 3.3M / 4.1M token）都更低，因此这不是终点附近的随机波动，
-而是“更大步长在欠训练区间更快下降”的稳定效应。训练过程也没有发散迹象（最终 train loss 候选
+<h3>6.5 结论和不足</h3>
+<p>在相同数据、种子和 4.096M token 的情况下，候选把最终验证 loss 从 <b>2.8487</b> 降到
+<b>2.6235</b>（<b>-7.90%</b>，
+perplexity 17.3 → 13.8）。每个评估点候选都更低，曲线没有交叉，
+训练也没有发散（最终 train loss 候选
 2.447，
-基线 2.677）。</p>
+基线 2.677）。
+所以在这个欠训练的区间里，2e-3 确实比 1e-3 走得更快。</p>
 <ul>
-<li><b>证据是否支持假设？</b>支持。在小模型 + 短预算的欠训练区间，1e-3 偏保守，2e-3 用同样多的 token 得到了更低的验证损失，
-且没有触发发散；这与“最佳学习率位于稳定性边缘附近”的经验一致（M3 的 toy SGD 实验也给出了同样的趋势）。</li>
-<li><b>混杂因素：</b>只跑了一个种子（42），验证 loss 的差异可能部分来自初始化与数据顺序的随机性；
-训练只有 4.10M token，模型仍处于欠训练区，架构/优化差异在更长训练下可能改变方向；
-两次运行是串行执行的，但同一台笔记本在长时间训练下有约 20% 的频率/热漂移（两次运行的 FLOPs 完全相同，
-墙钟时间却不同），因此时间曲线只用于说明“候选没有额外计算成本”，不用于精确吞吐排名。</li>
-<li><b>不能说明什么：</b>不能据此断言 2e-3 在更大模型、更长训练或正式课程数据上同样更优（更大的模型通常需要更小的学习率）；
-也不能说明 2e-3 就是最优点——试跑只比较了 1e-3 与 2e-3 两档。per-token loss 只在同一 tokenizer 下可比，
-本实验两次运行使用同一 tokenizer，满足该前提。</li>
-<li><b>下一步：</b>补第二个种子确认方向；在 &#123;5e-4, 1e-3, 2e-3, 3e-3, 5e-3&#125; 上做更细的学习率扫描并找出首次发散的阈值；
-把训练延长到 10–20M token 观察曲线是否交叉（若交叉，说明大学习率的优势只存在于早期）。</li>
+<li>这个结果只说明“1e-3 偏保守”，不能说明 2e-3 就是最优点，我也没证明更大的学习率（比如 3e-3）不会发散。</li>
+<li>只跑了一个种子（42），所以差异里也可能有一部分是初始化和数据顺序的随机性；短训练下架构或优化的差异
+在更长的训练里可能会改变方向。</li>
+<li>时间曲线只能说明候选没有多花计算，不能用来精确比吞吐：同一台笔记本两次运行的时间差了约 20%
+（FLOPs 完全一样），我猜是频率或后台负载的影响。</li>
+<li>如果接着做，我觉得最值得的是：补第二个种子、把学习率扫得更细并找到第一次发散的阈值、把训练延长到 10–20M token
+看曲线会不会交叉。</li>
 </ul>
 
-<h2>6&nbsp;&nbsp;原作业 PDF 书面题回答</h2>
-<p>本节回答 <code>cs336_assignment1_basics.pdf</code> 中的概念题与资源估算题。课程改编版把大规模实验（完整 TinyStories 10K /
-OWT 32K 训练、H100 上的 GPT-2 XL）列为选做，本机为 CPU-only，因此这些题按<b>公式 + 实测代理</b>回答，并明确标注哪些是估算。</p>
+<h2>7&nbsp;&nbsp;原 PDF 的书面题</h2>
+<p>这一节按 PDF 里的题号回答概念题和估算题。课程改编版把完整语料的大规模训练算作选做，我的机器又只有 CPU，
+所以有些题我按公式算，有些用自己实测的数字做代理，算不出来的地方我会直接说。</p>
 
-<h3>6.1 Unicode（unicode1、unicode2）</h3>
-<div class="box"><div class="box-title">unicode1</div>
-<p><b>(a)</b> <code>chr(0)</code> 返回码点 U+0000 的字符，即空字符 NUL，写作 <code>'\x00'</code>。</p>
-<p><b>(b)</b> <code>repr(chr(0))</code> 是 <code>'\x00'</code>（4 个可见字符的转义写法），而 <code>print(chr(0))</code> 直接输出一个不可见的 NUL 字节，
-终端上什么都看不见。</p>
-<p><b>(c)</b> 它可以出现在 Python 字符串中（<code>"this is a test" + chr(0) + "string"</code> 合法），
-但很多下游系统用 C 字符串/文件系统 API 处理文本，遇到 NUL 会被截断或报错；写进文件后，普通文本编辑器也会显示异常或截断。
-这提醒我们：字节级分词器可以无损表示任意字节，但“能编码”不等于“下游能安全处理”。</p></div>
+<h3>7.1 Unicode（unicode1、unicode2）</h3>
+<p><b>unicode1 (a)</b> <code>chr(0)</code> 是码点 U+0000，也就是空字符 NUL，写成 <code>'\x00'</code>。</p>
+<p><b>(b)</b> <code>repr(chr(0))</code> 显示为 <code>'\x00'</code>，而 <code>print(chr(0))</code> 在终端上什么都不显示。</p>
+<p><b>(c)</b> 它可以放在 Python 字符串里，但很多 C 字符串/文件系统接口遇到 NUL 会截断或报错，
+写进文件后普通编辑器也会显示奇怪或者截断。字节级分词器虽然能表示任意字节，但不代表下游系统能安全处理。</p>
+<p><b>unicode2 (a)</b> UTF-8 是变长的（ASCII 1 字节、常用汉字 3 字节、emoji 4 字节），和 ASCII 兼容，
+没有大小端问题；UTF-16 有代理对和字节序的问题，UTF-32 每个字符固定 4 字节，对英文很浪费。
+BPE 的初始词表是 256 个字节，UTF-8 正好让“字节”和“文本”对应得最自然。</p>
+<p><b>(b)</b> 反例是 <code>"你".encode("utf-8") = b'\xe4\xbd\xa0'</code>，逐字节解码会变成 <code>'���'</code>，
+因为一个中文字符占多个字节，必须把字节拼完整再解码；C2 就是先拼 bytes 再 decode。</p>
+<p><b>(c)</b> 例如 <code>b'\xff\xff'</code>，<code>\xff</code> 不是合法的 UTF-8 起始字节，解不出来；
+<code>b'\xc0\x80'</code> 这种过长编码也是非法的。</p>
 
-<div class="box"><div class="box-title">unicode2</div>
-<p><b>(a)</b> UTF-8 是变长编码（ASCII 1 字节、常用汉字 3 字节、emoji 4 字节），与 ASCII 兼容、无字节序问题、无 BOM 依赖，
-且覆盖全部 Unicode 码点；UTF-16 需要用代理对表示 BMP 外字符、涉及大小端；UTF-32 每个字符固定 4 字节，
-对英文文本浪费 4 倍空间。BPE 的初始词表是 256 个字节，UTF-8 恰好让“字节”与“文本”对应得最自然，所以选 UTF-8。</p>
-<p><b>(b)</b> 反例：<code>"你".encode("utf-8") = b'\xe4\xbd\xa0'</code>。逐字节解码时每个字节都不是合法的 UTF-8 起始/完整序列，
-会得到 <code>'���'</code>（三个替换字符）而不是 <code>'你'</code>。错误原因是 UTF-8 字符可能跨多个字节，
-必须把字节先拼接成完整序列再解码——这正是 C2 实现的做法。</p>
-<p><b>(c)</b> 例如 <code>b'\xff\xff'</code>：<code>\xff</code> 在 UTF-8 中不是合法起始字节，任何解码器都会失败/替换。
-（<code>b'\xc0\x80'</code> 这类过长编码（overlong）同样非法。）</p></div>
-
-<h3>6.2 分词器实验（tokenizer_experiments）</h3>
-<div class="box"><div class="box-title">(a) 压缩率（字节/token）</div>
-<p>本报告训练的是 TinyStories 前 100 MB 上的 <b>10K 词表</b>：训练集 89,129,048 字节 /
+<h3>7.2 分词器实验（tokenizer_experiments）</h3>
+<p><b>(a) 压缩率。</b>我训练的是 TinyStories 前 100 MB 上的 10K 词表：训练集 89,129,048 字节 /
 21,649,748 token = <b>4.117</b> 字节/token；
 验证集 <b>4.116</b> 字节/token。
-原题还要求 OWT 32K 词表，本机未训练 OWT（选做，且需要 32K 词表与更大语料），故不编造该数字。</p></div>
-<div class="box"><div class="box-title">(b) 用 TinyStories 分词器处理别的语料</div>
-<p>用同一个 10K 词表编码两个域外样本作为代理实验（不是正式的 OWT 子样本）：</p>
-<table class=""><colgroup><col style="width:44%"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th>域外文本</th><th>字节数</th><th>token 数</th><th>字节/token</th><th>相对 TinyStories</th></tr></thead><tbody><tr><td><code>tests/fixtures/corpus.en</code>（产品/工程说明文本）</td><td>133,027</td><td>45,555</td><td>2.92</td><td>↓29%</td></tr><tr><td><code>tests/fixtures/german.txt</code>（德语）</td><td>594</td><td>280</td><td>2.12</td><td>↓49%</td></tr></tbody></table>
-<p>压缩率明显变差：TinyStories 词表里学到的多是简单英文词与儿童故事搭配，遇到专业名词、罕见词和德语变音时只能退回
-字节/短子词，token 数上升。这正是“词表要匹配目标语料”的原因。真正的 OWT 会更明显：网页文本包含代码、URL、数字、
-多语言与长词，TinyStories 10K 词表在 OWT 上的 bytes/token 通常会低于在 TinyStories 自身上的值。</p></div>
-<div class="box"><div class="box-title">(c) 吞吐与 Pile 估算</div>
-<p>实测 <code>lab_tools.prepare</code> 用 10K 词表编码 89,129,048 字节训练集耗时约 240 s（单进程 Python BPE），
-吞吐约 <b>371 KB/s</b>。按此速率编码 825 GB 的 Pile：</p>
+原题还要求 OWT 的 32K 词表，这个我没有训练，所以不给数字。</p>
+<p><b>(b) 换成别的语料会怎样。</b>我用同一个 10K 词表编码了两个不在训练集里的文本：</p>
+<table class=""><colgroup><col style="width:42%"><col style="width:14%"><col style="width:14%"><col style="width:15%"><col style="width:15%"></colgroup><thead><tr><th>文本</th><th>字节数</th><th>token 数</th><th>字节/token</th><th>相对 TinyStories</th></tr></thead><tbody><tr><td><code>tests/fixtures/corpus.en</code>（产品/工程说明）</td><td>133,027</td><td>45,555</td><td>2.92</td><td>低约 29%</td></tr><tr><td><code>tests/fixtures/german.txt</code>（德语）</td><td>594</td><td>280</td><td>2.12</td><td>低约 49%</td></tr></tbody></table>
+<p>压缩率掉得很明显。TinyStories 的词表里多是简单的英文词和儿童故事搭配，碰到专业词、少见词或者德语变音符号，
+就只能退回字节或短子词，token 数就上去了。我想真正的 OWT 会更明显，因为网页里还有代码、URL、数字和多语言。</p>
+<p><b>(c) 吞吐和 Pile 的估算。</b>我用 <code>lab_tools.prepare</code> 编码 89,129,048 字节花了约 240 s（单进程），
+吞吐约 <b>371 KB/s</b>。按这个速度，825 GB 的 Pile 要：</p>
 <pre>825e9 / 371,371 ≈ 2,221,498 s ≈ 25.7 天（单进程）</pre>
-<p>用 64 个并行进程理论上可降到约 <b>0.4 天</b>（实际受磁盘 I/O 与进程开销限制）。
-这说明大语料分词是工程瓶颈之一，需要 <code>encode_iterable</code> 这样的流式接口与多进程处理。</p></div>
-<div class="box"><div class="box-title">(d) 为什么 uint16 合适</div>
-<p>词表大小 10K / 32K 都远小于 65,536，token ID 可以用 16 位无符号整数无损表示，每个 token 只占 2 字节；
-相比 int32/uint32 节省一半存储与内存带宽，直接加快 memmap 读取和 batch 组装。代价是词表不能超过 65,536，
-超过时必须换 uint32；另外要保证 ID 从 0 连续编号（本框架的 prepare 已检查）。</p></div>
+<p>如果开 64 个进程，理论上大概 0.4 天，实际还要受磁盘 IO 和进程开销限制。</p>
+<p><b>(d) 为什么用 uint16。</b>10K 和 32K 的词表都远小于 65,536，token ID 用 16 位就够了，每个 token 只占 2 字节，
+比 int32 省一半内存和带宽，memmap 读得也快。代价是词表不能超过 65,536（超过就得换 uint32）。</p>
 
-<h3>6.3 Einsum 示例中 D 与 A 的形状</h3>
-<p>在 <code>Y = D @ A.T</code> 中，<code>D</code> 的形状是 <code>(..., d_in)</code>（可以有任意前导批次维，例如
-<code>(batch, sequence, d_in)</code>），<code>A</code> 的形状是 <code>(d_out, d_in)</code>。<code>A.T</code> 是 <code>(d_in, d_out)</code>，
-矩阵乘作用于 D 的最后一维，因此输出是 <code>(..., d_out)</code>。</p>
-<p><b>意料之外的行为：</b>(1) 如果 <code>A</code> 不是严格的二维而是带前导维，<code>A.T</code> 只交换最后两维，广播规则会让结果形状
-变得难以预料；(2) 若把 <code>A</code> 写成 <code>(d_in, d_out)</code> 而仍然 <code>@ A.T</code>，会在“碰巧相等”的维度上静默算错、
-不报错；(3) 当 <code>D</code> 是一维时，结果是一维，看不出“批次”语义。einsum 写法把这些约束显式写出来，形状错误更容易暴露。</p>
+<h3>7.3 示例里 D 和 A 的形状</h3>
+<p>在 <code>Y = D @ A.T</code> 里，<code>D</code> 是 <code>(..., d_in)</code>（前面可以有任意批次维），
+<code>A</code> 是 <code>(d_out, d_in)</code>，<code>A.T</code> 是 <code>(d_in, d_out)</code>，结果是 <code>(..., d_out)</code>。</p>
+<p>我觉得比较“意外”的行为有：如果 <code>A</code> 前面还有维度，<code>A.T</code> 只交换最后两维，广播会让结果形状很难一眼看出来；
+如果有人把 <code>A</code> 写成 <code>(d_in, d_out)</code> 还写 <code>@ A.T</code>，维度凑巧相等时不会报错，但算的是错的；
+还有 <code>D</code> 是一维时输出也是一维，看不出批次的意思。einsum 会把形状写出来，错的时候更容易发现。</p>
 
-<h3>6.4 资源估算</h3>
-<p><b>GPT-2 XL 规模</b>（V=50,257，D=1,600，L=48，F=6,400，T=1,024，SwiGLU、不共享 embedding）：</p>
+<h3>7.4 资源估算</h3>
+<p>按题目的 GPT-2 XL 规模（V=50,257，D=1,600，L=48，F=6,400，T=1,024，SwiGLU、不共享 embedding）：</p>
 <pre>参数量 = 2VD + L(4D² + 3DF + 2D) + D
        = 160,822,400 + 48·(10,240,000 + 30,720,000 + 3,200) + 1,600
        ≈ 2.127 B</pre>
-<table class=""><colgroup><col style="width:30%"><col style="width:34%"><col style="width:36%"></colgroup><thead><tr><th>项目</th><th>计算</th><th>结果</th></tr></thead><tbody><tr><td>参数 / 梯度 / m / v（FP32）</td><td>4P + 4P + 4P + 4P = 16P 字节</td><td>≈ 34.0 GB</td></tr><tr><td>每步 token 数</td><td>batch 1024 × context 1024</td><td>1,048,576</td></tr><tr><td>每步训练 FLOPs</td><td>≈ 6·P·tokens</td><td>≈ 13.38 PFLOPs</td></tr><tr><td>H100 BF16 @50% MFU</td><td>989 TFLOPS × 0.5</td><td>494 TFLOPS</td></tr><tr><td>每步时间</td><td>FLOPs / 有效算力</td><td>≈ 27.1 s</td></tr><tr><td>400K 步</td><td>× 400,000</td><td>≈ 125 天（≈4.2 个月）</td></tr><tr><td>400K 步总 token 数</td><td>400000 × 1024 × 1024</td><td>≈ 419 B tokens</td></tr></tbody></table>
-<p>所以“在单张 H100 上训练 GPT-2 XL 400K 步”在现实中完全不可行（需要数百张卡并行）。
-<b>FLOPs 占比：</b>本报告 8.33M 参数、T=256 的模型中，LM head 占前向 FLOPs 的
-40.7%，FFN 占 34.4%，注意力二次项（QKᵀ + 加权 V）只占
-8.3%。当 T 增大时，只有注意力二次项按 T² 增长，其余按 T 线性增长；
-T 到 1024 时二次项占比会上升约 4 倍，长上下文下注意力才成为主导。</p>
+<table class=""><colgroup><col style="width:28%"><col style="width:36%"><col style="width:36%"></colgroup><thead><tr><th>项目</th><th>计算</th><th>结果</th></tr></thead><tbody><tr><td>参数/梯度/m/v（FP32）</td><td>16P 字节</td><td>≈ 34.0 GB</td></tr><tr><td>每步 token 数</td><td>batch 1024 × context 1024</td><td>1,048,576</td></tr><tr><td>每步 FLOPs</td><td>≈ 6·P·tokens</td><td>≈ 13.38 PFLOPs</td></tr><tr><td>H100 BF16 @50% MFU</td><td>989 TFLOPS × 0.5</td><td>494 TFLOPS</td></tr><tr><td>每步时间</td><td>FLOPs / 有效算力</td><td>≈ 27.1 s</td></tr><tr><td>400K 步</td><td>× 400,000</td><td>≈ 125 天</td></tr><tr><td>400K 步总 token</td><td>400000 × 1024 × 1024</td><td>≈ 419 B</td></tr></tbody></table>
+<p>所以单张 H100 训 GPT-2 XL 400K 步完全不可行。FLOPs 占比的话，我这个 8.33M 参数、T=256 的模型里，
+LM head 占前向的 40.7%，FFN 占 34.4%，
+注意力二次项（QKᵀ 和对 V 加权）只占 8.3%。T 变大时只有二次项按平方涨，
+线性项按 T 涨；T 到 1024 时二次项占比会明显上升。</p>
 
-<h3>6.5 SGD 与 AdamW</h3>
-<div class="box"><div class="box-title">不同学习率的 SGD</div>
-<p>见 3.3 节的实测：lr=1 收敛很慢（26.27→21.74），lr=10 稳定下降（→3.53），lr=100 很快到 0，lr=1000 发散到 10¹⁸。
-结论：学习率过小时更新方向对但步长不足；过大时单步跨过极小值并放大，导致 loss 爆炸；“最优”在稳定性边界附近。</p></div>
-<div class="box"><div class="box-title">AdamW 的资源与 FLOPs</div>
-<p><b>峰值内存：</b>参数 4P、梯度 4P、一阶矩 m 4P、二阶矩 v 4P，共 <b>16P 字节</b>；对 2.13B 参数的 GPT-2 XL 约
-<b>34.0 GB</b>，还不含激活、临时缓冲与 CUDA context。若只有 80 GB 显存，扣掉激活后能放下的 batch 远小于 1024。</p>
-<p><b>一步更新的 FLOPs：</b>AdamW 是逐元素运算，每个参数约 10–15 次浮点运算（m/v 各 3 次、偏差修正与除法约 6 次），
-即 <b>≈10–15P FLOPs</b>，与矩阵乘的 <code>6PT</code>（T 为 token 数）相比通常可忽略；
-但它的内存访问量很大，实际耗时更多受带宽限制。</p></div>
+<h3>7.5 SGD 和 AdamW</h3>
+<p><b>(a) SGD 学习率。</b>4.4 节的 toy 实验里，lr=1 收敛很慢（26.27→21.74），lr=10 稳定（→3.53），lr=100 很快到 0，
+lr=1000 发散到 10¹⁸。太小是步长不够，太大是跨过极小值然后被放大，最优在稳定性边界附近。</p>
+<p><b>AdamW 的内存。</b>参数、梯度、m、v 各 4P，共 16P 字节，对 2.13B 参数的 GPT-2 XL 约 34.0 GB，
+还不含激活和 CUDA context。如果只有 80 GB 显存，扣掉激活之后能放的 batch 会远小于 1024。</p>
+<p><b>AdamW 一步的 FLOPs。</b>逐元素运算，每个参数大约 10–15 次浮点运算，一共约 10–15P FLOPs，
+和矩阵乘的 <code>6PT</code> 比起来一般不显眼，但它的内存访问多，实际时间更多受带宽限制。</p>
 
-<h3>6.6 其他问题</h3>
-<div class="box"><div class="box-title">数据集太大、无法载入内存怎么办？</div>
-<p>用 <code>np.memmap</code> 或 <code>np.load(..., mmap_mode='r')</code> 把文件映射进虚拟内存，按需分页读取；
-采样时只访问窗口覆盖的页，因此不需要把整个语料放进 RAM。要保证 dtype 与保存时一致，并抽查 ID 是否越界。
-本项目的 <code>Dataset</code> 正是用 <code>mmap_mode='r'</code> 打开 <code>train.npy</code>/<code>valid.npy</code>。</p></div>
-<div class="box"><div class="box-title">采样温度 / top-p：是否越大越好？</div>
-<p>不是。温度 τ→0 退化为贪心，输出确定但容易重复、缺乏多样性；τ 过大让分布接近均匀，出现不连贯的随机词。
-top-p 也是同理：p 太小会过度截断、退化成贪心；p→1 保留全部候选，长尾噪声进入采样。
-经验上 τ≈0.8–1.0、p≈0.9–0.95 是较稳的折中，需要按任务调整。本报告 M4/M5 的生成统一用
-temperature=1.0、top_p=0.9、seed=42，便于两次运行逐字比较。</p></div>
-<div class="box"><div class="box-title">批次大小是否总是越大越好？</div>
-<p>不是。更大的 batch 让矩阵乘更满、吞吐更高、梯度噪声更小，但会减少单位 token 的更新次数，
-在固定 token 预算下往往需要同步调大学习率；batch 过大还可能降低泛化、浪费显存。
-在 CPU 上本报告固定 batch=8×4 累积，没有做 batch sweep（会把训练时间成倍放大），因此不对最优点下结论。</p></div>
-<div class="box"><div class="box-title">为什么 OWT 在相同算力下输出质量更差？</div>
-<p>OWT 是多样化的网页文本，词表更大、主题更杂、长程结构更弱；同样参数量与 token 预算下，
-模型要覆盖的分布更宽，per-token loss 更高，生成也更难“像故事”。TinyStories 的词表小、语法简单、重复模式多，
-所以小模型也能生成流畅故事。两者的 loss 不能直接比较（词表不同），应看 bits/byte 等与分词器无关的指标。</p></div>
+<h3>7.6 其他小问题</h3>
+<p><b>数据集太大、放不进内存怎么办？</b>用 <code>np.memmap</code> 或者 <code>np.load(..., mmap_mode='r')</code>
+把文件映射到虚拟内存，用到哪一块再读。我的 <code>Dataset</code> 就是用 <code>mmap_mode='r'</code> 打开
+<code>train.npy</code> 和 <code>valid.npy</code> 的。</p>
+<p><b>温度/top-p 是不是越大越好？</b>不是。温度接近 0 会变成贪心，容易重复；温度太大分布接近均匀，
+会冒出不相干的词。top-p 也一样，太小会截断太多，p 接近 1 又会把长尾噪声放进来。我两次生成都用
+temperature=1.0、top_p=0.9、seed=42，方便逐字比较。</p>
+<p><b>batch size 是不是越大越好？</b>不是。大 batch 让矩阵乘更满、梯度噪声更小，但在同样的 token 预算下更新次数更少，
+通常还要调大学习率；太大也可能降低泛化。我这次 CPU 只固定了 8×4 的累积，没有做 batch sweep，所以不敢下结论。</p>
+<p><b>为什么 OWT 在同样算力下输出更差？</b>OWT 的文本更杂：主题多、词表大、长程结构弱。同样的模型和 token 预算，
+要覆盖的分布更宽，loss 更高，生成也更难像故事。TinyStories 词表小、句子简单、重复多，小模型也能写得很流畅。
+两边的 loss 也不能直接比，因为词表不一样。</p>
 
-<h2>7&nbsp;&nbsp;复现指南与提交清单</h2>
-<h3>7.1 环境与测试</h3>
-<pre># Python 3.13.5 / PyTorch 2.15.0+cpu / NumPy 2.5.5
-python -m lab_tools.check m1      # 49 passed
+<h2>8&nbsp;&nbsp;怎么复现和小结</h2>
+<h3>8.1 复现</h3>
+<p>环境是 Python 3.13.5 + PyTorch 2.15.0+cpu。测试可以直接跑：</p>
+<pre>python -m lab_tools.check m1      # 49 passed
 python -m lab_tools.check m2      # 68 passed
 python -m lab_tools.check m3      # 77 passed
 python -m lab_tools.check m4      # 86 passed
-python -m lab_tools.check m5      # M5 设施测试（实验证据见下）</pre>
+python -m lab_tools.check m5      # 91 passed</pre>
+<p>实验部分的命令大致是这些（完整版见仓库 <code>README.md</code> 和 <code>scripts/</code>）：</p>
+<pre># 1) 语料：TinyStories 前 100MB，按 <|endoftext|> 切成 train/valid
+python scripts/prepare_corpus.py
 
-<h3>7.2 从零复现实验（CPU，单机）</h3>
-<pre># 1) 语料：TinyStoriesV2-GPT4 前 100MB，按 <|endoftext|> 文档边界切成 train/valid
-python scripts/prepare_corpus.py            # 生成 data/corpus_train.txt / corpus_valid.txt（需先下载）
-
-# 2) M1：预分词 + 10K 词表（B 版）
+# 2) M1：预分词 + 10K 词表
 python -m tokenizer_lab_code.cli pretokenize --input data/corpus_train.txt --workers 8 \
     --special-token '<|endoftext|>' --output var/m1/corpus-counts.json
 python -m tokenizer_lab_code.cli train --cache var/m1/corpus-counts.json --variant incremental \
     --vocab-size 10000 --output var/m1/tinystories-10k.json
 
-# 3) 编码为课程数据格式（train.npy / valid.npy / manifest.json / tokenizer.json）
+# 3) 编码成课程数据格式
 python -m lab_tools.prepare --tokenizer var/m1/tinystories-10k.json \
     --train data/corpus_train.txt --valid data/corpus_valid.txt --out var/tinystories_data
 
-# 4) M4：demo 流程、过拟合/恢复检查、pilot 训练、生成、作图
-python -m lab_tools.prepare --demo --out var/demo_data
-python -m lab_tools.verify_training --data var/demo_data --out var/m4_checks
-python -m lab_tools.train --config configs/m4_pilot_cpu.json --data var/tinystories_data --out var/m4_pilot --device cpu
+# 4) M4：短训练 + 生成
+python -m lab_tools.train --config configs/m4_pilot_cpu.json --data var/tinystories_data --out var/m4_pilot
 python -m lab_tools.generate --checkpoint var/m4_pilot/last.pt --data var/tinystories_data \
-    --prompt "Once upon a time" --out var/m4_sample.json --max-new-tokens 128 --seed 42
+    --prompt "Once upon a time" --out var/m4_sample.json --max-new-tokens 128
 
-# 5) M5：基线 vs 候选（相同 token 数）
-python -m lab_tools.train --config configs/m5_baseline_cpu.json --data var/tinystories_data --out var/m5_baseline --device cpu
-python -m lab_tools.train --config configs/m5_candidate_cpu.json --data var/tinystories_data --out var/m5_candidate --device cpu
-python -m lab_tools.generate --checkpoint var/m5_baseline/last.pt --data var/tinystories_data \
-    --prompt "Once upon a time" --out var/m5_baseline_sample.json --max-new-tokens 128 --seed 42
-python -m lab_tools.generate --checkpoint var/m5_candidate/last.pt --data var/tinystories_data \
-    --prompt "Once upon a time" --out var/m5_candidate_sample.json --max-new-tokens 128 --seed 42
+# 5) M5：baseline 和候选各 500 步
+python -m lab_tools.train --config configs/m5_baseline_cpu.json --data var/tinystories_data --out var/m5_baseline
+python -m lab_tools.train --config configs/m5_candidate_cpu.json --data var/tinystories_data --out var/m5_candidate</pre>
+<p>报告里的图是 <code>scripts/make_charts.py</code> 生成的，PDF 是 <code>scripts/build_report.py</code> 生成 HTML 后
+用 Edge 打印的。</p>
 
-# 6) 曲线、统计与报告
-python scripts/make_charts.py
-python scripts/build_report.py</pre>
-
-<h3>7.3 提交产物清单</h3>
-<table class=""><colgroup><col style="width:8%"><col style="width:54%"><col style="width:38%"></colgroup><thead><tr><th>阶段</th><th>产物</th><th>位置</th></tr></thead><tbody><tr><td>M1</td><td>测试结果、10K 词表（vocab/merges 双文件）、合并 trace、压缩率统计</td><td><code>var/m1/</code>、<code>report/data/m1_stats.json</code></td></tr><tr><td>M2</td><td>68 项数值/不变量测试，参数量与 FLOPs 表</td><td>本报告 §2；<code>report/data/m2_resources.json</code></td></tr><tr><td>M3</td><td>77 项测试、toy 结果、学习率曲线</td><td><code>var/m3/toy_results.json</code>、<code>var/m3/schedule.svg</code></td></tr><tr><td>M4</td><td>86 项测试、过拟合/恢复检查、pilot 训练记录、生成记录、曲线</td><td><code>var/m4_checks/verification.json</code>、<code>var/m4_pilot/</code>、<code>var/m4_sample.json</code></td></tr><tr><td>M5</td><td>两次完整运行（baseline/candidate）、试跑记录、两条曲线、生成比较</td><td><code>var/m5_baseline/</code>、<code>var/m5_candidate/</code>、<code>report/data/m5_trials.json</code></td></tr></tbody></table>
-
-<h3>7.4 学术诚信与边界说明</h3>
-<ul>
-<li>所有测试均为课程原始测试，<b>没有修改期望值、没有跳过、没有硬编码测试输出</b>；<code>_course_call</code> 等适配器未改。</li>
-<li>所有 loss、耗时、tokens/s 数字都来自本机实际运行（<code>metrics.jsonl</code> / <code>summary.json</code>），未使用课程示例值。</li>
-<li>由于无 CUDA，训练规模远小于 PDF 的 40.96M token 建议，且使用的是自己 M1 训练的 tokenizer；
-因此本报告的 loss 不能与平台排行榜直接比较，文中已在相应位置标注。</li>
-<li>最终 commit：<code>a6bbf1e0d5167855af47d9f9940a3a1404102c83</code>；<code>var/</code> 为运行产物，按课程要求不提交，关键结果 JSON 已复制到 <code>report/data/</code>。</li>
-</ul>
+<h3>8.2 小结</h3>
+<p>这次最大的感受是框架把“接口”和“算法”分得很清楚：每层、每个优化器只让我填一小段计算，但测试会检查数值、
+形状、梯度这些不变量，所以哪怕公式看起来简单，也得自己算一遍才敢交。印象比较深的地方有：
+因果 mask 包含对角线、softmax 要沿 key 维、AdamW 的 eps 在 sqrt(v) 外面、梯度累积要除以 microbatch 数。</p>
+<p>不足也很明显：我没有 GPU，训练规模只能缩到 4.1M token；没有跑 OWT 的 32K 词表和原规模 TinyStories；
+M5 也只做了一个种子和一个改动。如果时间允许，我最想补的是第二个种子和一组更细的学习率扫描，
+再把训练延长看看那个学习率优势会不会消失。</p>
+<p>最后，代码的最终 commit 是 <code>a6bbf1e0d5167855af47d9f9940a3a1404102c83</code>，仓库地址是
+<code>https://github.com/wshy07/assignment</code>；<code>var/</code> 里的 checkpoint 和运行记录因为太大没有提交，
+不过报告的图片和数据都放在 <code>report/</code> 里了。</p>
 </body></html>
